@@ -1,0 +1,6366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>渝志愿 · 高考志愿智能辅助系统</title>
+<meta name="description" content="基于近四年录取数据的高考志愿辅助系统：位次法预测可报院校，AI 生成个性化填报分析，一键生成冲稳保梯度志愿表。" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%233355ee'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>志</text></svg>" />
+<style>
+:root {
+  --ink: #101828;
+  --ink-2: #475467;
+  --ink-3: #8a94a6;
+  --line: #e6e9f0;
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --brand: #3355ee;
+  --brand-soft: #eef1ff;
+  --cyan: #0e9f8e;
+  --cyan-soft: #e6f7f4;
+  --amber: #d97706;
+  --amber-soft: #fef4e6;
+  --rose: #e0475b;
+  --rose-soft: #fdeef0;
+  --radius: 16px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow: 0 8px 24px -12px rgba(16, 24, 40, .18);
+  --shadow-lg: 0 24px 60px -24px rgba(16, 24, 40, .28);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+a { color: var(--brand); text-decoration: none; }
+
+button { font-family: inherit; cursor: pointer; }
+
+/* ---------------- 顶栏 ---------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: .2px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #3355ee, #6f8bff 55%, #0e9f8e);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px -4px rgba(51, 85, 238, .6);
+}
+
+.nav { display: flex; gap: 4px; margin-left: 8px; flex: 1; }
+
+.nav a {
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: .18s;
+}
+
+.nav a:hover, .nav a.active { background: var(--brand-soft); color: var(--brand); }
+
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: .18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn:hover { border-color: #c9d0e0; box-shadow: var(--shadow-sm); }
+
+.btn-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(51, 85, 238, .8);
+}
+
+.btn-primary:hover { background: #2749d8; border-color: #2749d8; }
+
+.btn-lg { padding: 13px 26px; font-size: 15px; border-radius: 12px; }
+
+.btn-ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn-ghost:hover { background: #f0f2f8; border-color: transparent; }
+
+.btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+
+/* ---------------- Hero ---------------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 54px 24px 40px;
+  background:
+    radial-gradient(900px 380px at 12% -10%, rgba(51, 85, 238, .13), transparent 60%),
+    radial-gradient(760px 340px at 88% 0%, rgba(14, 159, 142, .12), transparent 62%),
+    #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-inner { max-width: 1200px; margin: 0 auto; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.dot-live {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(14, 159, 142, .16);
+}
+
+h1.hero-title {
+  font-size: 40px;
+  line-height: 1.22;
+  letter-spacing: -.5px;
+  margin: 18px 0 12px;
+  font-weight: 800;
+  max-width: 720px;
+}
+
+h1.hero-title em {
+  font-style: normal;
+  background: linear-gradient(100deg, #3355ee, #0e9f8e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  color: var(--ink-2);
+  font-size: 15.5px;
+  max-width: 640px;
+  margin: 0 0 28px;
+}
+
+/* 输入卡 */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+
+.field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: .2px;
+}
+
+.field input, .field select {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #fff;
+  transition: .18s;
+  outline: none;
+}
+
+.field input:focus, .field select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px rgba(51, 85, 238, .1);
+}
+
+.field .hint { font-size: 11.5px; color: var(--ink-3); }
+
+.panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+  flex-wrap: wrap;
+}
+
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  transition: .16s;
+}
+
+.chip:hover { border-color: #c9d0e0; }
+
+.chip.active {
+  background: var(--brand-soft);
+  border-color: rgba(51, 85, 238, .35);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* ---------------- 指标条 ---------------- */
+.stats {
+  max-width: 1200px;
+  margin: -26px auto 0;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.stat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.stat .k { font-size: 12px; color: var(--ink-3); letter-spacing: .3px; }
+
+.stat .v {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -.5px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .v small { font-size: 12.5px; font-weight: 500; color: var(--ink-3); margin-left: 3px; }
+
+.stat .v.pos { color: var(--brand); }
+.stat .v.ok { color: var(--cyan); }
+.stat .v.warn { color: var(--amber); }
+
+/* ---------------- 主体 ---------------- */
+main { max-width: 1200px; margin: 0 auto; padding: 34px 24px 80px; }
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 40px 0 18px;
+  flex-wrap: wrap;
+}
+
+.section-head:first-child { margin-top: 0; }
+
+.section-head h2 {
+  font-size: 21px;
+  font-weight: 750;
+  margin: 0 0 4px;
+  letter-spacing: -.3px;
+}
+
+.section-head p { margin: 0; color: var(--ink-3); font-size: 13.5px; }
+
+/* 分段切换 */
+.tabs {
+  display: inline-flex;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 2px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tabs button {
+  border: 0;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-weight: 500;
+  transition: .16s;
+  white-space: nowrap;
+}
+
+.tabs button.active { background: var(--ink); color: #fff; }
+
+.tabs button span { opacity: .6; margin-left: 4px; font-size: 12px; }
+
+/* ---------------- 卡片 ---------------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 18px 14px;
+  box-shadow: var(--shadow-sm);
+  transition: .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color: #d8ddec; }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+.school-name { font-size: 17px; font-weight: 700; letter-spacing: -.2px; line-height: 1.3; }
+
+.school-meta { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+
+.badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  letter-spacing: .3px;
+}
+
+.badge.chong { background: var(--amber-soft); color: var(--amber); }
+.badge.wen { background: var(--brand-soft); color: var(--brand); }
+.badge.bao { background: var(--cyan-soft); color: var(--cyan); }
+.badge.risk { background: var(--rose-soft); color: var(--rose); }
+
+.tagline { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #f2f4f9;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.tag.hot { background: var(--amber-soft); color: var(--amber); }
+
+/* 概率条 */
+.prob-wrap { display: flex; align-items: center; gap: 12px; }
+
+.prob-bar {
+  flex: 1;
+  height: 8px;
+  background: #eef0f6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.prob-fill { height: 100%; border-radius: 99px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+
+.prob-num { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+
+.spark { width: 100%; height: 54px; display: block; }
+
+.card-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #f1f3f8;
+  margin-top: auto;
+}
+
+.card-foot .btn { flex: 1; justify-content: center; }
+
+.year-label { font-size: 10px; fill: var(--ink-3); }
+
+/* ---------------- 志愿表 ---------------- */
+.plan-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.plan-list { display: flex; flex-direction: column; gap: 8px; }
+
+.plan-row {
+  display: grid;
+  grid-template-columns: 46px 1fr auto auto auto;
+  gap: 14px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+
+.plan-row .idx {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.plan-row .nm { font-weight: 600; }
+.plan-row .sub { font-size: 12px; color: var(--ink-3); }
+.plan-row .p { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 54px; text-align: right; }
+
+.row-actions { display: flex; gap: 4px; }
+
+.icon-btn {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--ink-2);
+  transition: .15s;
+}
+
+.icon-btn:hover { background: #f4f6fb; }
+
+.empty {
+  text-align: center;
+  padding: 56px 20px;
+  color: var(--ink-3);
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+/* ---------------- 表格 ---------------- */
+.table-wrap {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+
+th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-3);
+  padding: 12px 14px;
+  background: #fafbfe;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+}
+
+td { padding: 11px 14px; border-bottom: 1px solid #f2f4f9; white-space: nowrap; }
+
+tbody tr:hover { background: #fafbff; }
+
+td.num { font-variant-numeric: tabular-nums; }
+
+/* ---------------- 抽屉 ---------------- */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 24, 40, .42);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: .22s;
+  z-index: 90;
+}
+
+.drawer-mask.open { opacity: 1; pointer-events: auto; }
+
+.drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: min(560px, 100%);
+  background: #fff;
+  z-index: 91;
+  transform: translateX(100%);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -20px 0 60px -30px rgba(16,24,40,.4);
+}
+
+.drawer.open { transform: none; }
+
+.drawer-head {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawer-body { padding: 20px 22px 40px; overflow-y: auto; flex: 1; }
+
+.drawer h3 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.2px; }
+
+.ai-block {
+  background: #fbfcff;
+  border: 1px solid #e9edf9;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.ai-block h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--brand);
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+.ai-block p { margin: 0; font-size: 13.5px; color: var(--ink-2); white-space: pre-wrap; line-height: 1.72; }
+
+.ai-headline {
+  background: linear-gradient(120deg, #eff3ff, #eafaf7);
+  border: 1px solid #e2e9fb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-weight: 650;
+  font-size: 14.5px;
+  margin-bottom: 14px;
+}
+
+.major-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed #eef0f6;
+  font-size: 13.5px;
+}
+
+.major-item:last-child { border-bottom: 0; }
+
+.major-item .r { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ---------------- 弹窗 ---------------- */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 24, 40, .42);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: .2s;
+  padding: 20px;
+}
+
+.modal-mask.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: #fff;
+  border-radius: 18px;
+  width: min(520px, 100%);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.modal h3 { margin: 0 0 6px; font-size: 18px; }
+
+.modal p.sub { margin: 0 0 18px; color: var(--ink-3); font-size: 13px; }
+
+/* ---------------- 说明块 ---------------- */
+.note {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin-top: 16px;
+}
+
+.note.warn { border-left-color: var(--amber); background: #fffdf8; }
+
+.note b { color: var(--ink); }
+
+/* ---------------- 页脚 ---------------- */
+footer {
+  border-top: 1px solid var(--line);
+  background: #fff;
+  padding: 26px 24px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+footer a { color: var(--ink-2); }
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 900px) {
+  .nav { display: none; }
+  .panel-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  h1.hero-title { font-size: 30px; }
+  .hero { padding: 36px 18px 30px; }
+  main { padding: 26px 18px 60px; }
+  .cards { grid-template-columns: 1fr; }
+  .plan-row { grid-template-columns: 34px 1fr auto; }
+  .plan-row .p { display: none; }
+}
+
+@media print {
+  .topbar, .hero, .stats, .plan-toolbar, footer, .row-actions, .section-head .tabs { display: none !important; }
+  body { background: #fff; }
+  .plan-row { break-inside: avoid; page-break-inside: avoid; border-color: #ccc; }
+  main { padding: 0; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">志</span>
+      <span>渝志愿 <span style="font-weight:500;color:var(--ink-3);font-size:13px;">· 智能辅助系统</span></span>
+    </div>
+    <nav class="nav">
+      <a href="#predict" class="active">智能推荐</a>
+      <a href="#plan">志愿方案</a>
+      <a href="#library">院校库</a>
+      <a href="#about">数据说明</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" id="btnSettings">⚙︎ AI 设置</button>
+      <button class="btn btn-primary btn-sm" id="btnQuick">快速开始</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow"><span class="dot-live"></span> 数据口径：重庆 · 物理类 · 本科批 · 2023–2026</span>
+    <h1 class="hero-title">把四年的录取数据，<br />算成一份<em>看得懂的志愿表</em></h1>
+    <p class="hero-sub">输入分数或位次，系统用位次法比对近四年投档线、外推趋势、评估录取概率，再由 AI 逐校给出定位、风险与专业建议。</p>
+
+    <div class="panel">
+      <div class="panel-grid">
+        <div class="field">
+          <label for="inScore">高考分数</label>
+          <input type="number" id="inScore" placeholder="如 585" min="180" max="750" />
+          <span class="hint" id="scoreHint">输入分数自动换算位次（2026 一分一段）</span>
+        </div>
+        <div class="field">
+          <label for="inRank">全市位次 <span style="color:var(--ink-3);font-weight:500">（更准）</span></label>
+          <input type="number" id="inRank" placeholder="如 12000" min="1" max="140000" />
+          <span class="hint">位次以一分一段表"累计人数"为准</span>
+        </div>
+        <div class="field">
+          <label for="inRegion">意向地区</label>
+          <select id="inRegion">
+            <option value="all">不限地区</option>
+            <option value="重庆">重庆本地</option>
+            <option value="四川">川渝地区（含四川）</option>
+            <option value="east">华东（沪苏浙皖）</option>
+            <option value="north">华北（京津冀）</option>
+            <option value="south">华南（粤闽）</option>
+          </select>
+          <span class="hint">可先不限，看完整梯度</span>
+        </div>
+        <div class="field">
+          <label for="inLevel">院校层次</label>
+          <select id="inLevel">
+            <option value="all">不限层次</option>
+            <option value="985">仅 985</option>
+            <option value="211">仅 211</option>
+            <option value="double">双一流</option>
+            <option value="public">公办本科</option>
+          </select>
+          <span class="hint">影响候选池范围</span>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <div class="chip-row" id="quickRanks">
+          <span style="font-size:12.5px;color:var(--ink-3);margin-right:4px;">常见位次试算：</span>
+          <button class="chip" data-rank="5000">5,000</button>
+          <button class="chip" data-rank="12000">12,000</button>
+          <button class="chip" data-rank="30000">30,000</button>
+          <button class="chip" data-rank="55000">55,000</button>
+          <button class="chip" data-rank="80000">80,000</button>
+        </div>
+        <button class="btn btn-primary btn-lg" id="btnPredict">开始预测 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="k">你的位次</div><div class="v" id="stRank">—</div></div>
+  <div class="stat"><div class="k">可报院校</div><div class="v pos" id="stCount">—</div></div>
+  <div class="stat"><div class="k">冲 / 稳 / 保</div><div class="v" id="stMix" style="font-size:19px;">—</div></div>
+  <div class="stat"><div class="k">院校数据覆盖</div><div class="v ok" id="stCover">71<small>所</small></div></div>
+</div>
+
+<main>
+  <!-- 推荐结果 -->
+  <section id="predict">
+    <div class="section-head">
+      <div>
+        <h2>智能推荐</h2>
+        <p>按录取概率排序，概率基于近四年位次加权与趋势外推，仅供参考</p>
+      </div>
+      <div class="tabs" id="tierTabs">
+        <button data-tier="all" class="active">全部<span id="cAll">0</span></button>
+        <button data-tier="chong">冲<span id="cChong">0</span></button>
+        <button data-tier="wen">稳<span id="cWen">0</span></button>
+        <button data-tier="bao">保<span id="cBao">0</span></button>
+        <button data-tier="risk">搏<span id="cRisk">0</span></button>
+      </div>
+    </div>
+    <div class="cards" id="cards">
+      <div class="empty" style="grid-column:1/-1;">还没有结果。在上方输入分数或位次，点击「开始预测」。</div>
+    </div>
+  </section>
+
+  <!-- 志愿表 -->
+  <section id="plan">
+    <div class="section-head">
+      <div>
+        <h2>志愿方案</h2>
+        <p>重庆本科批 96 个专业志愿，按 3:4:3 生成冲稳保梯度，可手动调整顺序</p>
+      </div>
+      <div class="plan-toolbar" style="margin:0;">
+        <button class="btn btn-sm" id="btnBuild">一键生成梯度方案</button>
+        <button class="btn btn-sm" id="btnExport">导出 CSV</button>
+        <button class="btn btn-sm" id="btnPrint">打印 / 存 PDF</button>
+        <button class="btn btn-sm" id="btnPlanAI">AI 评估方案</button>
+      </div>
+    </div>
+    <div class="plan-list" id="planList">
+      <div class="empty">尚未生成方案。先完成预测，再点击「一键生成梯度方案」。</div>
+    </div>
+    <div id="planAI"></div>
+  </section>
+
+  <!-- 院校库 -->
+  <section id="library">
+    <div class="section-head">
+      <div>
+        <h2>院校数据</h2>
+        <p>近四年在渝物理类投档位次一览，可搜索、排序，支持导入自己的数据</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="libSearch" placeholder="搜索院校 / 城市 / 类型" style="padding:9px 13px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;outline:none;" />
+        <button class="btn btn-sm" id="btnImport">导入数据</button>
+        <button class="btn btn-sm" id="btnReset">恢复内置</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>院校</th><th>层次</th><th>性质</th>
+            <th data-sort="2026">2026 位次</th>
+            <th data-sort="2025">2025</th>
+            <th data-sort="2024">2024</th>
+            <th data-sort="2023">2023</th>
+            <th>2026 参考分</th>
+            <th>四年趋势</th>
+          </tr>
+        </thead>
+        <tbody id="libBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 说明 -->
+  <section id="about">
+    <div class="section-head">
+      <div>
+        <h2>数据与算法说明</h2>
+        <p>先看清楚数据是什么、模型怎么算，再决定信多少</p>
+      </div>
+    </div>
+    <div class="note warn">
+      <b>数据说明：</b>本站内置的 71 所院校数据由「公开资料整理 + 算法回推」生成，用于验证推荐算法与交互流程，<b>不是官方权威数据</b>。2026 年基准位次参考了重庆市教育考试院公布的投档情况、各校招生网及公开平台整理；2023–2025 年位次按院校热度趋势平滑回推，存在误差。正式填报前，请以
+      <a href="https://www.cqksy.cn" target="_blank" rel="noopener">重庆市教育考试院</a>、
+      <a href="https://gaokao.chsi.com.cn" target="_blank" rel="noopener">阳光高考平台</a>
+      及院校招生网为准，或用「导入数据」替换为你自己的官方数据。
+    </div>
+    <div class="note">
+      <b>算法：</b>以<b>位次</b>而非分数为核心口径（跨年份分数不可比，位次可比）。模型对四年位次按 0.45 / 0.28 / 0.17 / 0.10 加权得到等效位次，再用线性回归外推趋势，最后用 Logistic 函数把「位次差 / 历史波动」映射为录取概率：≥85% 为保，62%–85% 为稳，30%–62% 为冲，低于 30% 标记为搏。概率是统计参考，不是承诺。
+    </div>
+    <div class="note">
+      <b>AI 分析：</b>默认使用内置规则引擎（离线可用，逐校输出定位、趋势、专业匹配、风险与策略）。若想接入大模型深度点评，点右上角「AI 设置」，填入任意 OpenAI 兼容接口（如 DeepSeek、通义千问、Kimi）的 Base URL、API Key 与模型名；密钥只存在你本地浏览器，不会上传。
+    </div>
+  </section>
+</main>
+
+<footer>
+  渝志愿 · 高考志愿智能辅助系统 &nbsp;|&nbsp; 数据口径：重庆物理类 2023–2026 &nbsp;|&nbsp; 建议仅供参考，填报决策请以官方数据为准
+</footer>
+
+<!-- 抽屉：院校详情 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3 id="drName">院校</h3>
+      <div class="school-meta" id="drMeta"></div>
+    </div>
+    <button class="icon-btn" id="drClose" style="width:32px;height:32px;">✕</button>
+  </div>
+  <div class="drawer-body" id="drBody"></div>
+</aside>
+
+<!-- 弹窗：AI 设置 -->
+<div class="modal-mask" id="settingsMask">
+  <div class="modal">
+    <h3>接入大模型（可选）</h3>
+    <p class="sub">支持任意 OpenAI 兼容接口。不填也能用，内置规则引擎已可离线分析。密钥仅保存在本机浏览器。</p>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Base URL</label>
+      <input id="llmBase" placeholder="https://api.deepseek.com/v1" />
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>API Key</label>
+      <input id="llmKey" type="password" placeholder="sk-..." />
+    </div>
+    <div class="field" style="margin-bottom:18px;">
+      <label>模型名称</label>
+      <input id="llmModel" placeholder="deepseek-chat" />
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn" id="llmCancel">取消</button>
+      <button class="btn btn-primary" id="llmSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏的文件导入 -->
+<input type="file" id="fileInput" accept=".csv,.json" style="display:none" />
+
+<script>
+// 由 tools/gen-data.mjs 生成，请勿手工编辑
+window.GK_DATA = {
+  "meta": {
+    "province": "重庆",
+    "subject": "物理类",
+    "batch": "本科批",
+    "years": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "updated": "2026-12-08",
+    "controlLine": {
+      "2023": 427,
+      "2024": 427,
+      "2025": 425,
+      "2026": 406
+    },
+    "specialLine": {
+      "2026": 496
+    },
+    "totalPhysics": 135602,
+    "disclaimer": "本数据集为公开资料整理 + 算法回推的参考数据，用于验证推荐算法与交互流程。正式填报请以重庆市教育考试院及院校招生网公布数据为准，或通过「导入数据」替换为官方数据。"
+  },
+  "bands": [
+    [
+      684,
+      157
+    ],
+    [
+      674,
+      372
+    ],
+    [
+      664,
+      801
+    ],
+    [
+      654,
+      1494
+    ],
+    [
+      644,
+      2646
+    ],
+    [
+      634,
+      4122
+    ],
+    [
+      624,
+      6109
+    ],
+    [
+      614,
+      8626
+    ],
+    [
+      604,
+      11591
+    ],
+    [
+      594,
+      15005
+    ],
+    [
+      584,
+      18981
+    ],
+    [
+      574,
+      23180
+    ],
+    [
+      564,
+      27928
+    ],
+    [
+      554,
+      32890
+    ],
+    [
+      544,
+      38229
+    ],
+    [
+      534,
+      43785
+    ],
+    [
+      524,
+      49391
+    ],
+    [
+      514,
+      55286
+    ],
+    [
+      504,
+      61001
+    ],
+    [
+      494,
+      66672
+    ],
+    [
+      484,
+      72154
+    ],
+    [
+      474,
+      77435
+    ],
+    [
+      464,
+      82410
+    ],
+    [
+      454,
+      87065
+    ],
+    [
+      444,
+      91743
+    ],
+    [
+      434,
+      96178
+    ],
+    [
+      424,
+      100308
+    ],
+    [
+      414,
+      104130
+    ],
+    [
+      404,
+      107679
+    ],
+    [
+      394,
+      110992
+    ]
+  ],
+  "schools": [
+    {
+      "id": "s001",
+      "name": "清华大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 157,
+      "score2026": 684,
+      "ranks": {
+        "2023": 149,
+        "2024": 155,
+        "2025": 152,
+        "2026": 153
+      },
+      "majors": [
+        {
+          "name": "理科试验班类（物理基础类）",
+          "rank2026": 157,
+          "score2026": 684
+        },
+        {
+          "name": "临床医学类",
+          "rank2026": 130,
+          "score2026": 686
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "name": "北京大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 157,
+      "score2026": 684,
+      "ranks": {
+        "2023": 160,
+        "2024": 167,
+        "2025": 163,
+        "2026": 164
+      },
+      "majors": [
+        {
+          "name": "理科试验班类（理科基础类专业）",
+          "rank2026": 157,
+          "score2026": 684
+        },
+        {
+          "name": "信息管理与信息系统",
+          "rank2026": 230,
+          "score2026": 681
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "name": "浙江大学",
+      "province": "浙江",
+      "city": "杭州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 250,
+      "score2026": 680,
+      "ranks": {
+        "2023": 246,
+        "2024": 257,
+        "2025": 251,
+        "2026": 252
+      },
+      "majors": [
+        {
+          "name": "工科试验班（信息）",
+          "rank2026": 250,
+          "score2026": 680
+        },
+        {
+          "name": "理科试验班类",
+          "rank2026": 330,
+          "score2026": 676
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "name": "上海交通大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 268,
+      "score2026": 679,
+      "ranks": {
+        "2023": 254,
+        "2024": 265,
+        "2025": 259,
+        "2026": 260
+      },
+      "majors": [
+        {
+          "name": "工科试验班类",
+          "rank2026": 268,
+          "score2026": 679
+        },
+        {
+          "name": "电子信息类",
+          "rank2026": 305,
+          "score2026": 677
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "name": "复旦大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 295,
+      "score2026": 678,
+      "ranks": {
+        "2023": 301,
+        "2024": 314,
+        "2025": 306,
+        "2026": 308
+      },
+      "majors": [
+        {
+          "name": "自然科学试验班",
+          "rank2026": 295,
+          "score2026": 678
+        },
+        {
+          "name": "技术科学试验班",
+          "rank2026": 340,
+          "score2026": 675
+        }
+      ]
+    },
+    {
+      "id": "s006",
+      "name": "中国科学技术大学",
+      "province": "安徽",
+      "city": "合肥",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 340,
+      "score2026": 675,
+      "ranks": {
+        "2023": 334,
+        "2024": 349,
+        "2025": 341,
+        "2026": 343
+      },
+      "majors": [
+        {
+          "name": "理科试验班类",
+          "rank2026": 340,
+          "score2026": 675
+        },
+        {
+          "name": "工科试验班（信息）",
+          "rank2026": 390,
+          "score2026": 674
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "name": "南京大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 420,
+      "score2026": 673,
+      "ranks": {
+        "2023": 398,
+        "2024": 415,
+        "2025": 406,
+        "2026": 408
+      },
+      "majors": []
+    },
+    {
+      "id": "s008",
+      "name": "中国人民大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 520,
+      "score2026": 671,
+      "ranks": {
+        "2023": 530,
+        "2024": 553,
+        "2025": 540,
+        "2026": 543
+      },
+      "majors": []
+    },
+    {
+      "id": "s009",
+      "name": "北京航空航天大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 900,
+      "score2026": 663,
+      "ranks": {
+        "2023": 885,
+        "2024": 924,
+        "2025": 902,
+        "2026": 907
+      },
+      "majors": []
+    },
+    {
+      "id": "s010",
+      "name": "同济大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 1400,
+      "score2026": 655,
+      "ranks": {
+        "2023": 1324,
+        "2024": 1382,
+        "2025": 1349,
+        "2026": 1358
+      },
+      "majors": [
+        {
+          "name": "工科试验班（土木与环境类）",
+          "rank2026": 1400,
+          "score2026": 655
+        },
+        {
+          "name": "建筑类",
+          "rank2026": 1650,
+          "score2026": 653
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "name": "哈尔滨工业大学",
+      "province": "黑龙江",
+      "city": "哈尔滨",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 1900,
+      "score2026": 650,
+      "ranks": {
+        "2023": 1932,
+        "2024": 2017,
+        "2025": 1970,
+        "2026": 1982
+      },
+      "majors": [
+        {
+          "name": "工科试验班（航天与自动化）",
+          "rank2026": 1700,
+          "score2026": 652
+        },
+        {
+          "name": "计算机类",
+          "rank2026": 1900,
+          "score2026": 650
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "name": "武汉大学",
+      "province": "湖北",
+      "city": "武汉",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 2100,
+      "score2026": 649,
+      "ranks": {
+        "2023": 2060,
+        "2024": 2151,
+        "2025": 2100,
+        "2026": 2113
+      },
+      "majors": []
+    },
+    {
+      "id": "s013",
+      "name": "华中科技大学",
+      "province": "湖北",
+      "city": "武汉",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 2300,
+      "score2026": 647,
+      "ranks": {
+        "2023": 2174,
+        "2024": 2270,
+        "2025": 2216,
+        "2026": 2230
+      },
+      "majors": []
+    },
+    {
+      "id": "s014",
+      "name": "西安交通大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流",
+        "C9"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 2600,
+      "score2026": 644,
+      "ranks": {
+        "2023": 2643,
+        "2024": 2760,
+        "2025": 2695,
+        "2026": 2711
+      },
+      "majors": []
+    },
+    {
+      "id": "s015",
+      "name": "东南大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 2800,
+      "score2026": 643,
+      "ranks": {
+        "2023": 2746,
+        "2024": 2867,
+        "2025": 2800,
+        "2026": 2817
+      },
+      "majors": []
+    },
+    {
+      "id": "s016",
+      "name": "天津大学",
+      "province": "天津",
+      "city": "天津",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 3000,
+      "score2026": 642,
+      "ranks": {
+        "2023": 2835,
+        "2024": 2960,
+        "2025": 2890,
+        "2026": 2907
+      },
+      "majors": []
+    },
+    {
+      "id": "s017",
+      "name": "南开大学",
+      "province": "天津",
+      "city": "天津",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 3100,
+      "score2026": 641,
+      "ranks": {
+        "2023": 3151,
+        "2024": 3290,
+        "2025": 3212,
+        "2026": 3231
+      },
+      "majors": []
+    },
+    {
+      "id": "s018",
+      "name": "上海科技大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 3200,
+      "score2026": 640,
+      "ranks": {
+        "2023": 3137,
+        "2024": 3276,
+        "2025": 3199,
+        "2026": 3218
+      },
+      "majors": []
+    },
+    {
+      "id": "s019",
+      "name": "中山大学",
+      "province": "广东",
+      "city": "广州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 3300,
+      "score2026": 640,
+      "ranks": {
+        "2023": 3117,
+        "2024": 3255,
+        "2025": 3178,
+        "2026": 3197
+      },
+      "majors": []
+    },
+    {
+      "id": "s020",
+      "name": "电子科技大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 3400,
+      "score2026": 639,
+      "ranks": {
+        "2023": 3449,
+        "2024": 3601,
+        "2025": 3516,
+        "2026": 3537
+      },
+      "majors": [
+        {
+          "name": "电子信息类（信息与通信）",
+          "rank2026": 3000,
+          "score2026": 642
+        },
+        {
+          "name": "计算机类",
+          "rank2026": 3400,
+          "score2026": 639
+        },
+        {
+          "name": "工科试验班（电子工程类）",
+          "rank2026": 3600,
+          "score2026": 638
+        }
+      ]
+    },
+    {
+      "id": "s021",
+      "name": "厦门大学",
+      "province": "福建",
+      "city": "厦门",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 3600,
+      "score2026": 638,
+      "ranks": {
+        "2023": 3523,
+        "2024": 3678,
+        "2025": 3591,
+        "2026": 3613
+      },
+      "majors": []
+    },
+    {
+      "id": "s022",
+      "name": "北京理工大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 3800,
+      "score2026": 636,
+      "ranks": {
+        "2023": 3582,
+        "2024": 3740,
+        "2025": 3652,
+        "2026": 3674
+      },
+      "majors": []
+    },
+    {
+      "id": "s023",
+      "name": "华东师范大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "师范",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 4000,
+      "score2026": 635,
+      "ranks": {
+        "2023": 4056,
+        "2024": 4235,
+        "2025": 4135,
+        "2026": 4160
+      },
+      "majors": []
+    },
+    {
+      "id": "s024",
+      "name": "中国政法大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "政法",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 4200,
+      "score2026": 634,
+      "ranks": {
+        "2023": 4109,
+        "2024": 4290,
+        "2025": 4189,
+        "2026": 4214
+      },
+      "majors": []
+    },
+    {
+      "id": "s025",
+      "name": "首都医科大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "医药",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 4500,
+      "score2026": 632,
+      "ranks": {
+        "2023": 4241,
+        "2024": 4428,
+        "2025": 4324,
+        "2026": 4350
+      },
+      "majors": []
+    },
+    {
+      "id": "s026",
+      "name": "上海财经大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "财经",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 4600,
+      "score2026": 632,
+      "ranks": {
+        "2023": 4664,
+        "2024": 4869,
+        "2025": 4755,
+        "2026": 4783
+      },
+      "majors": []
+    },
+    {
+      "id": "s027",
+      "name": "中央财经大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "财经",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 4800,
+      "score2026": 631,
+      "ranks": {
+        "2023": 4694,
+        "2024": 4901,
+        "2025": 4786,
+        "2026": 4815
+      },
+      "majors": []
+    },
+    {
+      "id": "s028",
+      "name": "北京邮电大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 5000,
+      "score2026": 630,
+      "ranks": {
+        "2023": 4711,
+        "2024": 4919,
+        "2025": 4803,
+        "2026": 4832
+      },
+      "majors": [
+        {
+          "name": "通信工程（大类招生）",
+          "rank2026": 4300,
+          "score2026": 633
+        },
+        {
+          "name": "计算机类",
+          "rank2026": 5000,
+          "score2026": 630
+        }
+      ]
+    },
+    {
+      "id": "s029",
+      "name": "对外经济贸易大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "财经",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 5200,
+      "score2026": 629,
+      "ranks": {
+        "2023": 5271,
+        "2024": 5503,
+        "2025": 5373,
+        "2026": 5406
+      },
+      "majors": [
+        {
+          "name": "金融学类",
+          "rank2026": 4800,
+          "score2026": 631
+        },
+        {
+          "name": "国际经济与贸易",
+          "rank2026": 5200,
+          "score2026": 629
+        }
+      ]
+    },
+    {
+      "id": "s030",
+      "name": "哈尔滨工业大学（威海）",
+      "province": "山东",
+      "city": "威海",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 5500,
+      "score2026": 627,
+      "ranks": {
+        "2023": 5368,
+        "2024": 5605,
+        "2025": 5473,
+        "2026": 5506
+      },
+      "majors": []
+    },
+    {
+      "id": "s031",
+      "name": "北京外国语大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "语言",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 5800,
+      "score2026": 626,
+      "ranks": {
+        "2023": 5453,
+        "2024": 5694,
+        "2025": 5559,
+        "2026": 5593
+      },
+      "majors": []
+    },
+    {
+      "id": "s032",
+      "name": "中国传媒大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 6000,
+      "score2026": 625,
+      "ranks": {
+        "2023": 6070,
+        "2024": 6337,
+        "2025": 6188,
+        "2026": 6225
+      },
+      "majors": []
+    },
+    {
+      "id": "s033",
+      "name": "上海外国语大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "语言",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 6200,
+      "score2026": 624,
+      "ranks": {
+        "2023": 6050,
+        "2024": 6317,
+        "2025": 6168,
+        "2026": 6205
+      },
+      "majors": []
+    },
+    {
+      "id": "s034",
+      "name": "天津医科大学",
+      "province": "天津",
+      "city": "天津",
+      "nature": "公办",
+      "type": "医药",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 6500,
+      "score2026": 622,
+      "ranks": {
+        "2023": 6110,
+        "2024": 6379,
+        "2025": 6229,
+        "2026": 6266
+      },
+      "majors": []
+    },
+    {
+      "id": "s035",
+      "name": "西北工业大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 6800,
+      "score2026": 621,
+      "ranks": {
+        "2023": 6877,
+        "2024": 7181,
+        "2025": 7011,
+        "2026": 7054
+      },
+      "majors": []
+    },
+    {
+      "id": "s036",
+      "name": "华北电力大学（北京）",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 7000,
+      "score2026": 620,
+      "ranks": {
+        "2023": 6829,
+        "2024": 7130,
+        "2025": 6962,
+        "2026": 7004
+      },
+      "majors": []
+    },
+    {
+      "id": "s037",
+      "name": "中南大学",
+      "province": "湖南",
+      "city": "长沙",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 7200,
+      "score2026": 620,
+      "ranks": {
+        "2023": 6766,
+        "2024": 7064,
+        "2025": 6898,
+        "2026": 6939
+      },
+      "majors": []
+    },
+    {
+      "id": "s038",
+      "name": "南京航空航天大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 7500,
+      "score2026": 618,
+      "ranks": {
+        "2023": 7583,
+        "2024": 7918,
+        "2025": 7731,
+        "2026": 7778
+      },
+      "majors": []
+    },
+    {
+      "id": "s039",
+      "name": "湖南大学",
+      "province": "湖南",
+      "city": "长沙",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 7600,
+      "score2026": 618,
+      "ranks": {
+        "2023": 7412,
+        "2024": 7739,
+        "2025": 7557,
+        "2026": 7602
+      },
+      "majors": []
+    },
+    {
+      "id": "s040",
+      "name": "南京理工大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 7800,
+      "score2026": 617,
+      "ranks": {
+        "2023": 7314,
+        "2024": 7637,
+        "2025": 7457,
+        "2026": 7502
+      },
+      "majors": []
+    },
+    {
+      "id": "s041",
+      "name": "山东大学",
+      "province": "山东",
+      "city": "济南",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 8000,
+      "score2026": 616,
+      "ranks": {
+        "2023": 8073,
+        "2024": 8429,
+        "2025": 8231,
+        "2026": 8280
+      },
+      "majors": []
+    },
+    {
+      "id": "s042",
+      "name": "西安电子科技大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 8200,
+      "score2026": 616,
+      "ranks": {
+        "2023": 7981,
+        "2024": 8333,
+        "2025": 8137,
+        "2026": 8186
+      },
+      "majors": [
+        {
+          "name": "电子信息类",
+          "rank2026": 7500,
+          "score2026": 618
+        },
+        {
+          "name": "计算机类",
+          "rank2026": 8200,
+          "score2026": 616
+        }
+      ]
+    },
+    {
+      "id": "s043",
+      "name": "苏州大学",
+      "province": "江苏",
+      "city": "苏州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 8500,
+      "score2026": 615,
+      "ranks": {
+        "2023": 7968,
+        "2024": 8320,
+        "2025": 8124,
+        "2026": 8173
+      },
+      "majors": []
+    },
+    {
+      "id": "s044",
+      "name": "西南财经大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "财经",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 8800,
+      "score2026": 613,
+      "ranks": {
+        "2023": 8878,
+        "2024": 9270,
+        "2025": 9051,
+        "2026": 9106
+      },
+      "majors": []
+    },
+    {
+      "id": "s045",
+      "name": "北京交通大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 9000,
+      "score2026": 613,
+      "ranks": {
+        "2023": 8757,
+        "2024": 9144,
+        "2025": 8928,
+        "2026": 8982
+      },
+      "majors": []
+    },
+    {
+      "id": "s046",
+      "name": "北京科技大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 9200,
+      "score2026": 612,
+      "ranks": {
+        "2023": 8622,
+        "2024": 9003,
+        "2025": 8791,
+        "2026": 8844
+      },
+      "majors": []
+    },
+    {
+      "id": "s047",
+      "name": "华东理工大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 9400,
+      "score2026": 611,
+      "ranks": {
+        "2023": 9481,
+        "2024": 9899,
+        "2025": 9666,
+        "2026": 9725
+      },
+      "majors": []
+    },
+    {
+      "id": "s048",
+      "name": "吉林大学",
+      "province": "吉林",
+      "city": "长春",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 9500,
+      "score2026": 611,
+      "ranks": {
+        "2023": 9242,
+        "2024": 9649,
+        "2025": 9422,
+        "2026": 9479
+      },
+      "majors": []
+    },
+    {
+      "id": "s049",
+      "name": "中国海洋大学",
+      "province": "山东",
+      "city": "青岛",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 9800,
+      "score2026": 610,
+      "ranks": {
+        "2023": 9182,
+        "2024": 9587,
+        "2025": 9361,
+        "2026": 9418
+      },
+      "majors": []
+    },
+    {
+      "id": "s050",
+      "name": "东北大学",
+      "province": "辽宁",
+      "city": "沈阳",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 10000,
+      "score2026": 609,
+      "ranks": {
+        "2023": 10067,
+        "2024": 10511,
+        "2025": 10263,
+        "2026": 10325
+      },
+      "majors": []
+    },
+    {
+      "id": "s051",
+      "name": "重庆大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 10500,
+      "score2026": 608,
+      "ranks": {
+        "2023": 10194,
+        "2024": 10643,
+        "2025": 10393,
+        "2026": 10455
+      },
+      "majors": [
+        {
+          "name": "计算机科学与技术（拔尖计划）",
+          "rank2026": 5500,
+          "score2026": 627
+        },
+        {
+          "name": "电气工程及其自动化",
+          "rank2026": 6800,
+          "score2026": 621
+        },
+        {
+          "name": "工科试验班（智能网联汽车）",
+          "rank2026": 8600,
+          "score2026": 614
+        },
+        {
+          "name": "土木工程",
+          "rank2026": 11000,
+          "score2026": 606
+        }
+      ]
+    },
+    {
+      "id": "s052",
+      "name": "兰州大学",
+      "province": "甘肃",
+      "city": "兰州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 11000,
+      "score2026": 606,
+      "ranks": {
+        "2023": 10285,
+        "2024": 10739,
+        "2025": 10486,
+        "2026": 10549
+      },
+      "majors": []
+    },
+    {
+      "id": "s053",
+      "name": "华中师范大学",
+      "province": "湖北",
+      "city": "武汉",
+      "nature": "公办",
+      "type": "师范",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 11500,
+      "score2026": 604,
+      "ranks": {
+        "2023": 11574,
+        "2024": 12084,
+        "2025": 11799,
+        "2026": 11871
+      },
+      "majors": []
+    },
+    {
+      "id": "s054",
+      "name": "哈尔滨工程大学",
+      "province": "黑龙江",
+      "city": "哈尔滨",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 11800,
+      "score2026": 603,
+      "ranks": {
+        "2023": 11453,
+        "2024": 11958,
+        "2025": 11676,
+        "2026": 11747
+      },
+      "majors": []
+    },
+    {
+      "id": "s055",
+      "name": "大连理工大学",
+      "province": "辽宁",
+      "city": "大连",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 12000,
+      "score2026": 603,
+      "ranks": {
+        "2023": 11217,
+        "2024": 11712,
+        "2025": 11436,
+        "2026": 11505
+      },
+      "majors": []
+    },
+    {
+      "id": "s056",
+      "name": "华南理工大学",
+      "province": "广东",
+      "city": "广州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 12200,
+      "score2026": 602,
+      "ranks": {
+        "2023": 12275,
+        "2024": 12817,
+        "2025": 12515,
+        "2026": 12590
+      },
+      "majors": []
+    },
+    {
+      "id": "s057",
+      "name": "上海大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 12500,
+      "score2026": 601,
+      "ranks": {
+        "2023": 12129,
+        "2024": 12664,
+        "2025": 12366,
+        "2026": 12441
+      },
+      "majors": []
+    },
+    {
+      "id": "s058",
+      "name": "西南交通大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 12800,
+      "score2026": 600,
+      "ranks": {
+        "2023": 11962,
+        "2024": 12489,
+        "2025": 12195,
+        "2026": 12269
+      },
+      "majors": []
+    },
+    {
+      "id": "s059",
+      "name": "暨南大学",
+      "province": "广东",
+      "city": "广州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 13200,
+      "score2026": 599,
+      "ranks": {
+        "2023": 13278,
+        "2024": 13864,
+        "2025": 13537,
+        "2026": 13619
+      },
+      "majors": []
+    },
+    {
+      "id": "s060",
+      "name": "郑州大学",
+      "province": "河南",
+      "city": "郑州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 13500,
+      "score2026": 598,
+      "ranks": {
+        "2023": 13073,
+        "2024": 13649,
+        "2025": 13328,
+        "2026": 13408
+      },
+      "majors": []
+    },
+    {
+      "id": "s061",
+      "name": "合肥工业大学",
+      "province": "安徽",
+      "city": "合肥",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 13800,
+      "score2026": 598,
+      "ranks": {
+        "2023": 12869,
+        "2024": 13436,
+        "2025": 13120,
+        "2026": 13199
+      },
+      "majors": []
+    },
+    {
+      "id": "s062",
+      "name": "陕西师范大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "师范",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 14000,
+      "score2026": 597,
+      "ranks": {
+        "2023": 14055,
+        "2024": 14675,
+        "2025": 14329,
+        "2026": 14416
+      },
+      "majors": []
+    },
+    {
+      "id": "s063",
+      "name": "南京师范大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "师范",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 14300,
+      "score2026": 596,
+      "ranks": {
+        "2023": 13844,
+        "2024": 14455,
+        "2025": 14114,
+        "2026": 14199
+      },
+      "majors": []
+    },
+    {
+      "id": "s064",
+      "name": "中国农业大学",
+      "province": "北京",
+      "city": "北京",
+      "nature": "公办",
+      "type": "农林",
+      "level": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "is985": true,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 14500,
+      "score2026": 595,
+      "ranks": {
+        "2023": 13518,
+        "2024": 14114,
+        "2025": 13782,
+        "2026": 13865
+      },
+      "majors": []
+    },
+    {
+      "id": "s065",
+      "name": "福州大学",
+      "province": "福建",
+      "city": "福州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 15000,
+      "score2026": 594,
+      "ranks": {
+        "2023": 15055,
+        "2024": 15719,
+        "2025": 15349,
+        "2026": 15442
+      },
+      "majors": []
+    },
+    {
+      "id": "s066",
+      "name": "西南大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 16000,
+      "score2026": 591,
+      "ranks": {
+        "2023": 15486,
+        "2024": 16169,
+        "2025": 15788,
+        "2026": 15883
+      },
+      "majors": [
+        {
+          "name": "计算机科学与技术",
+          "rank2026": 12000,
+          "score2026": 603
+        },
+        {
+          "name": "教育学（师范）",
+          "rank2026": 14000,
+          "score2026": 597
+        },
+        {
+          "name": "植物生产类",
+          "rank2026": 16000,
+          "score2026": 591
+        }
+      ]
+    },
+    {
+      "id": "s067",
+      "name": "陆军军医大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "医药",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 16500,
+      "score2026": 590,
+      "ranks": {
+        "2023": 15378,
+        "2024": 16057,
+        "2025": 15678,
+        "2026": 15773
+      },
+      "majors": []
+    },
+    {
+      "id": "s068",
+      "name": "中国矿业大学",
+      "province": "江苏",
+      "city": "徐州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 17000,
+      "score2026": 589,
+      "ranks": {
+        "2023": 17058,
+        "2024": 17811,
+        "2025": 17391,
+        "2026": 17496
+      },
+      "majors": []
+    },
+    {
+      "id": "s069",
+      "name": "南昌大学",
+      "province": "江西",
+      "city": "南昌",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 18000,
+      "score2026": 586,
+      "ranks": {
+        "2023": 17417,
+        "2024": 18185,
+        "2025": 17757,
+        "2026": 17864
+      },
+      "majors": []
+    },
+    {
+      "id": "s070",
+      "name": "太原理工大学",
+      "province": "山西",
+      "city": "太原",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 18500,
+      "score2026": 585,
+      "ranks": {
+        "2023": 17206,
+        "2024": 17965,
+        "2025": 17541,
+        "2026": 17648
+      },
+      "majors": []
+    },
+    {
+      "id": "s071",
+      "name": "广西大学",
+      "province": "广西",
+      "city": "南宁",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 19000,
+      "score2026": 584,
+      "ranks": {
+        "2023": 19028,
+        "2024": 19867,
+        "2025": 19399,
+        "2026": 19516
+      },
+      "majors": []
+    },
+    {
+      "id": "s072",
+      "name": "云南大学",
+      "province": "云南",
+      "city": "昆明",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 19500,
+      "score2026": 583,
+      "ranks": {
+        "2023": 18830,
+        "2024": 19660,
+        "2025": 19197,
+        "2026": 19313
+      },
+      "majors": []
+    },
+    {
+      "id": "s073",
+      "name": "贵州大学",
+      "province": "贵州",
+      "city": "贵阳",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 20000,
+      "score2026": 582,
+      "ranks": {
+        "2023": 18596,
+        "2024": 19416,
+        "2025": 18959,
+        "2026": 19073
+      },
+      "majors": []
+    },
+    {
+      "id": "s074",
+      "name": "海南大学",
+      "province": "海南",
+      "city": "海口",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 20500,
+      "score2026": 580,
+      "ranks": {
+        "2023": 20525,
+        "2024": 21430,
+        "2025": 20925,
+        "2026": 21052
+      },
+      "majors": []
+    },
+    {
+      "id": "s075",
+      "name": "湘潭大学",
+      "province": "湖南",
+      "city": "湘潭",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 21000,
+      "score2026": 579,
+      "ranks": {
+        "2023": 20273,
+        "2024": 21167,
+        "2025": 20669,
+        "2026": 20794
+      },
+      "majors": []
+    },
+    {
+      "id": "s076",
+      "name": "燕山大学",
+      "province": "河北",
+      "city": "秦皇岛",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 21500,
+      "score2026": 578,
+      "ranks": {
+        "2023": 19985,
+        "2024": 20867,
+        "2025": 20375,
+        "2026": 20498
+      },
+      "majors": []
+    },
+    {
+      "id": "s077",
+      "name": "杭州电子科技大学",
+      "province": "浙江",
+      "city": "杭州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 22000,
+      "score2026": 577,
+      "ranks": {
+        "2023": 22021,
+        "2024": 22993,
+        "2025": 22451,
+        "2026": 22587
+      },
+      "majors": []
+    },
+    {
+      "id": "s078",
+      "name": "南京邮电大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 22500,
+      "score2026": 576,
+      "ranks": {
+        "2023": 21715,
+        "2024": 22673,
+        "2025": 22139,
+        "2026": 22273
+      },
+      "majors": []
+    },
+    {
+      "id": "s079",
+      "name": "深圳大学",
+      "province": "广东",
+      "city": "深圳",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 23000,
+      "score2026": 574,
+      "ranks": {
+        "2023": 21374,
+        "2024": 22317,
+        "2025": 21791,
+        "2026": 21923
+      },
+      "majors": []
+    },
+    {
+      "id": "s080",
+      "name": "上海理工大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 23500,
+      "score2026": 573,
+      "ranks": {
+        "2023": 23476,
+        "2024": 24512,
+        "2025": 23934,
+        "2026": 24079
+      },
+      "majors": []
+    },
+    {
+      "id": "s081",
+      "name": "浙江工业大学",
+      "province": "浙江",
+      "city": "杭州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 24000,
+      "score2026": 572,
+      "ranks": {
+        "2023": 23116,
+        "2024": 24135,
+        "2025": 23567,
+        "2026": 23709
+      },
+      "majors": []
+    },
+    {
+      "id": "s082",
+      "name": "重庆邮电大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 24500,
+      "score2026": 571,
+      "ranks": {
+        "2023": 22719,
+        "2024": 23722,
+        "2025": 23163,
+        "2026": 23303
+      },
+      "majors": [
+        {
+          "name": "通信工程",
+          "rank2026": 16500,
+          "score2026": 590
+        },
+        {
+          "name": "计算机类",
+          "rank2026": 18000,
+          "score2026": 586
+        },
+        {
+          "name": "电子信息类",
+          "rank2026": 21500,
+          "score2026": 578
+        }
+      ]
+    },
+    {
+      "id": "s083",
+      "name": "广东工业大学",
+      "province": "广东",
+      "city": "广州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 25000,
+      "score2026": 570,
+      "ranks": {
+        "2023": 24968,
+        "2024": 26070,
+        "2025": 25456,
+        "2026": 25610
+      },
+      "majors": []
+    },
+    {
+      "id": "s084",
+      "name": "江苏大学",
+      "province": "江苏",
+      "city": "镇江",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 25500,
+      "score2026": 569,
+      "ranks": {
+        "2023": 24554,
+        "2024": 25637,
+        "2025": 25033,
+        "2026": 25185
+      },
+      "majors": []
+    },
+    {
+      "id": "s085",
+      "name": "西南政法大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "政法",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 26000,
+      "score2026": 568,
+      "ranks": {
+        "2023": 24104,
+        "2024": 25167,
+        "2025": 24574,
+        "2026": 24723
+      },
+      "majors": [
+        {
+          "name": "法学（法学实验班）",
+          "rank2026": 20000,
+          "score2026": 582
+        },
+        {
+          "name": "法学",
+          "rank2026": 24000,
+          "score2026": 572
+        },
+        {
+          "name": "知识产权",
+          "rank2026": 26000,
+          "score2026": 568
+        }
+      ]
+    },
+    {
+      "id": "s086",
+      "name": "安徽大学",
+      "province": "安徽",
+      "city": "合肥",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 26200,
+      "score2026": 568,
+      "ranks": {
+        "2023": 26160,
+        "2024": 27315,
+        "2025": 26671,
+        "2026": 26832
+      },
+      "majors": []
+    },
+    {
+      "id": "s087",
+      "name": "南京信息工程大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 26500,
+      "score2026": 567,
+      "ranks": {
+        "2023": 25510,
+        "2024": 26636,
+        "2025": 26008,
+        "2026": 26165
+      },
+      "majors": []
+    },
+    {
+      "id": "s088",
+      "name": "扬州大学",
+      "province": "江苏",
+      "city": "扬州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 27000,
+      "score2026": 566,
+      "ranks": {
+        "2023": 25024,
+        "2024": 26128,
+        "2025": 25513,
+        "2026": 25667
+      },
+      "majors": []
+    },
+    {
+      "id": "s089",
+      "name": "长沙理工大学",
+      "province": "湖南",
+      "city": "长沙",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 27500,
+      "score2026": 565,
+      "ranks": {
+        "2023": 27452,
+        "2024": 28663,
+        "2025": 27987,
+        "2026": 28157
+      },
+      "majors": []
+    },
+    {
+      "id": "s090",
+      "name": "西安理工大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 28000,
+      "score2026": 564,
+      "ranks": {
+        "2023": 26899,
+        "2024": 28086,
+        "2025": 27424,
+        "2026": 27590
+      },
+      "majors": []
+    },
+    {
+      "id": "s091",
+      "name": "武汉科技大学",
+      "province": "湖北",
+      "city": "武汉",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 28500,
+      "score2026": 563,
+      "ranks": {
+        "2023": 26358,
+        "2024": 27521,
+        "2025": 26872,
+        "2026": 27035
+      },
+      "majors": []
+    },
+    {
+      "id": "s092",
+      "name": "湖北大学",
+      "province": "湖北",
+      "city": "武汉",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 29000,
+      "score2026": 562,
+      "ranks": {
+        "2023": 28892,
+        "2024": 30166,
+        "2025": 29455,
+        "2026": 29633
+      },
+      "majors": []
+    },
+    {
+      "id": "s093",
+      "name": "重庆医科大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "医药",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 30000,
+      "score2026": 560,
+      "ranks": {
+        "2023": 28813,
+        "2024": 30084,
+        "2025": 29375,
+        "2026": 29553
+      },
+      "majors": [
+        {
+          "name": "临床医学（5+3一体化）",
+          "rank2026": 12000,
+          "score2026": 603
+        },
+        {
+          "name": "口腔医学",
+          "rank2026": 15000,
+          "score2026": 594
+        },
+        {
+          "name": "医学影像学",
+          "rank2026": 26000,
+          "score2026": 568
+        }
+      ]
+    },
+    {
+      "id": "s094",
+      "name": "河北大学",
+      "province": "河北",
+      "city": "保定",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 30500,
+      "score2026": 559,
+      "ranks": {
+        "2023": 28200,
+        "2024": 29444,
+        "2025": 28751,
+        "2026": 28924
+      },
+      "majors": []
+    },
+    {
+      "id": "s095",
+      "name": "河南大学",
+      "province": "河南",
+      "city": "开封",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 31000,
+      "score2026": 558,
+      "ranks": {
+        "2023": 30877,
+        "2024": 32239,
+        "2025": 31479,
+        "2026": 31669
+      },
+      "majors": []
+    },
+    {
+      "id": "s096",
+      "name": "山西大学",
+      "province": "山西",
+      "city": "太原",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 31500,
+      "score2026": 557,
+      "ranks": {
+        "2023": 30246,
+        "2024": 31580,
+        "2025": 30836,
+        "2026": 31022
+      },
+      "majors": []
+    },
+    {
+      "id": "s097",
+      "name": "内蒙古大学",
+      "province": "内蒙古",
+      "city": "呼和浩特",
+      "nature": "公办",
+      "type": "综合",
+      "level": [
+        "211",
+        "双一流"
+      ],
+      "is985": false,
+      "is211": true,
+      "isDoubleFirst": true,
+      "rank2026": 32000,
+      "score2026": 556,
+      "ranks": {
+        "2023": 29579,
+        "2024": 30884,
+        "2025": 30156,
+        "2026": 30339
+      },
+      "majors": []
+    },
+    {
+      "id": "s098",
+      "name": "成都信息工程大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 32500,
+      "score2026": 555,
+      "ranks": {
+        "2023": 32363,
+        "2024": 33790,
+        "2025": 32994,
+        "2026": 33193
+      },
+      "majors": []
+    },
+    {
+      "id": "s099",
+      "name": "西南科技大学",
+      "province": "四川",
+      "city": "绵阳",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 33000,
+      "score2026": 554,
+      "ranks": {
+        "2023": 31678,
+        "2024": 33075,
+        "2025": 32296,
+        "2026": 32491
+      },
+      "majors": []
+    },
+    {
+      "id": "s100",
+      "name": "昆明理工大学",
+      "province": "云南",
+      "city": "昆明",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 33500,
+      "score2026": 553,
+      "ranks": {
+        "2023": 32694,
+        "2024": 34137,
+        "2025": 33332,
+        "2026": 33534
+      },
+      "majors": []
+    },
+    {
+      "id": "s101",
+      "name": "西安建筑科技大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 34000,
+      "score2026": 552,
+      "ranks": {
+        "2023": 31964,
+        "2024": 33374,
+        "2025": 32588,
+        "2026": 32785
+      },
+      "majors": []
+    },
+    {
+      "id": "s102",
+      "name": "重庆交通大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 34500,
+      "score2026": 551,
+      "ranks": {
+        "2023": 34898,
+        "2024": 36438,
+        "2025": 35579,
+        "2026": 35794
+      },
+      "majors": [
+        {
+          "name": "土木工程",
+          "rank2026": 34000,
+          "score2026": 552
+        },
+        {
+          "name": "交通运输类",
+          "rank2026": 38000,
+          "score2026": 544
+        },
+        {
+          "name": "船舶与海洋工程",
+          "rank2026": 40000,
+          "score2026": 541
+        }
+      ]
+    },
+    {
+      "id": "s103",
+      "name": "中北大学",
+      "province": "山西",
+      "city": "太原",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 35000,
+      "score2026": 550,
+      "ranks": {
+        "2023": 34150,
+        "2024": 35656,
+        "2025": 34816,
+        "2026": 35026
+      },
+      "majors": []
+    },
+    {
+      "id": "s104",
+      "name": "重庆理工大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 35500,
+      "score2026": 549,
+      "ranks": {
+        "2023": 33365,
+        "2024": 34837,
+        "2025": 34016,
+        "2026": 34222
+      },
+      "majors": [
+        {
+          "name": "车辆工程",
+          "rank2026": 36000,
+          "score2026": 548
+        },
+        {
+          "name": "电气工程及其自动化",
+          "rank2026": 39000,
+          "score2026": 543
+        },
+        {
+          "name": "会计学",
+          "rank2026": 42000,
+          "score2026": 537
+        }
+      ]
+    },
+    {
+      "id": "s105",
+      "name": "上海海事大学",
+      "province": "上海",
+      "city": "上海",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 36000,
+      "score2026": 548,
+      "ranks": {
+        "2023": 36406,
+        "2024": 38012,
+        "2025": 37117,
+        "2026": 37341
+      },
+      "majors": []
+    },
+    {
+      "id": "s106",
+      "name": "青岛大学",
+      "province": "山东",
+      "city": "青岛",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 36500,
+      "score2026": 547,
+      "ranks": {
+        "2023": 35604,
+        "2024": 37175,
+        "2025": 36299,
+        "2026": 36518
+      },
+      "majors": []
+    },
+    {
+      "id": "s107",
+      "name": "重庆师范大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 37000,
+      "score2026": 546,
+      "ranks": {
+        "2023": 34766,
+        "2024": 36300,
+        "2025": 35444,
+        "2026": 35659
+      },
+      "majors": [
+        {
+          "name": "数学与应用数学（师范）",
+          "rank2026": 38000,
+          "score2026": 544
+        },
+        {
+          "name": "计算机科学与技术",
+          "rank2026": 42000,
+          "score2026": 537
+        },
+        {
+          "name": "汉语言文学（师范）",
+          "rank2026": 45000,
+          "score2026": 532
+        }
+      ]
+    },
+    {
+      "id": "s108",
+      "name": "四川师范大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 37500,
+      "score2026": 545,
+      "ranks": {
+        "2023": 37914,
+        "2024": 39587,
+        "2025": 38654,
+        "2026": 38887
+      },
+      "majors": []
+    },
+    {
+      "id": "s109",
+      "name": "江西财经大学",
+      "province": "江西",
+      "city": "南昌",
+      "nature": "公办",
+      "type": "财经",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 38000,
+      "score2026": 544,
+      "ranks": {
+        "2023": 37058,
+        "2024": 38693,
+        "2025": 37781,
+        "2026": 38009
+      },
+      "majors": []
+    },
+    {
+      "id": "s110",
+      "name": "浙江工商大学",
+      "province": "浙江",
+      "city": "杭州",
+      "nature": "公办",
+      "type": "财经",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 38500,
+      "score2026": 544,
+      "ranks": {
+        "2023": 36099,
+        "2024": 37692,
+        "2025": 36804,
+        "2026": 37026
+      },
+      "majors": []
+    },
+    {
+      "id": "s111",
+      "name": "天津工业大学",
+      "province": "天津",
+      "city": "天津",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 39000,
+      "score2026": 543,
+      "ranks": {
+        "2023": 39353,
+        "2024": 41089,
+        "2025": 40121,
+        "2026": 40364
+      },
+      "majors": []
+    },
+    {
+      "id": "s112",
+      "name": "南京工业大学",
+      "province": "江苏",
+      "city": "南京",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 39500,
+      "score2026": 542,
+      "ranks": {
+        "2023": 38443,
+        "2024": 40138,
+        "2025": 39193,
+        "2026": 39430
+      },
+      "majors": []
+    },
+    {
+      "id": "s113",
+      "name": "重庆工商大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "财经",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 40000,
+      "score2026": 541,
+      "ranks": {
+        "2023": 37496,
+        "2024": 39150,
+        "2025": 38228,
+        "2026": 38459
+      },
+      "majors": [
+        {
+          "name": "会计学",
+          "rank2026": 48000,
+          "score2026": 526
+        },
+        {
+          "name": "金融学",
+          "rank2026": 52000,
+          "score2026": 520
+        },
+        {
+          "name": "工商管理类",
+          "rank2026": 55000,
+          "score2026": 514
+        }
+      ]
+    },
+    {
+      "id": "s114",
+      "name": "四川外国语大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "语言",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 41000,
+      "score2026": 539,
+      "ranks": {
+        "2023": 41361,
+        "2024": 43186,
+        "2025": 42168,
+        "2026": 42423
+      },
+      "majors": [
+        {
+          "name": "英语",
+          "rank2026": 44500,
+          "score2026": 533
+        },
+        {
+          "name": "翻译",
+          "rank2026": 48000,
+          "score2026": 526
+        },
+        {
+          "name": "商务英语",
+          "rank2026": 50000,
+          "score2026": 523
+        }
+      ]
+    },
+    {
+      "id": "s115",
+      "name": "成都大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 41500,
+      "score2026": 538,
+      "ranks": {
+        "2023": 40379,
+        "2024": 42160,
+        "2025": 41167,
+        "2026": 41416
+      },
+      "majors": []
+    },
+    {
+      "id": "s116",
+      "name": "西南石油大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "理工",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 42000,
+      "score2026": 537,
+      "ranks": {
+        "2023": 39360,
+        "2024": 41097,
+        "2025": 40128,
+        "2026": 40371
+      },
+      "majors": []
+    },
+    {
+      "id": "s117",
+      "name": "重庆科技大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 43000,
+      "score2026": 535,
+      "ranks": {
+        "2023": 43368,
+        "2024": 45282,
+        "2025": 44215,
+        "2026": 44482
+      },
+      "majors": []
+    },
+    {
+      "id": "s118",
+      "name": "成都中医药大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "医药",
+      "level": [
+        "双一流"
+      ],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": true,
+      "rank2026": 43500,
+      "score2026": 535,
+      "ranks": {
+        "2023": 42314,
+        "2024": 44181,
+        "2025": 43140,
+        "2026": 43400
+      },
+      "majors": []
+    },
+    {
+      "id": "s119",
+      "name": "山东科技大学",
+      "province": "山东",
+      "city": "青岛",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 44000,
+      "score2026": 534,
+      "ranks": {
+        "2023": 41224,
+        "2024": 43042,
+        "2025": 42028,
+        "2026": 42282
+      },
+      "majors": []
+    },
+    {
+      "id": "s120",
+      "name": "湖北工业大学",
+      "province": "湖北",
+      "city": "武汉",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 44500,
+      "score2026": 533,
+      "ranks": {
+        "2023": 44793,
+        "2024": 46769,
+        "2025": 45667,
+        "2026": 45943
+      },
+      "majors": []
+    },
+    {
+      "id": "s121",
+      "name": "陕西科技大学",
+      "province": "陕西",
+      "city": "西安",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 45000,
+      "score2026": 532,
+      "ranks": {
+        "2023": 43684,
+        "2024": 45611,
+        "2025": 44536,
+        "2026": 44806
+      },
+      "majors": []
+    },
+    {
+      "id": "s122",
+      "name": "安徽理工大学",
+      "province": "安徽",
+      "city": "淮南",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 45500,
+      "score2026": 531,
+      "ranks": {
+        "2023": 42539,
+        "2024": 44416,
+        "2025": 43369,
+        "2026": 43631
+      },
+      "majors": []
+    },
+    {
+      "id": "s123",
+      "name": "重庆第二师范学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 46500,
+      "score2026": 529,
+      "ranks": {
+        "2023": 46795,
+        "2024": 48859,
+        "2025": 47708,
+        "2026": 47996
+      },
+      "majors": []
+    },
+    {
+      "id": "s124",
+      "name": "长江师范学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 47000,
+      "score2026": 528,
+      "ranks": {
+        "2023": 45614,
+        "2024": 47626,
+        "2025": 46504,
+        "2026": 46785
+      },
+      "majors": []
+    },
+    {
+      "id": "s125",
+      "name": "重庆三峡学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 48000,
+      "score2026": 526,
+      "ranks": {
+        "2023": 44865,
+        "2024": 46844,
+        "2025": 45740,
+        "2026": 46016
+      },
+      "majors": []
+    },
+    {
+      "id": "s126",
+      "name": "重庆文理学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 49000,
+      "score2026": 525,
+      "ranks": {
+        "2023": 49299,
+        "2024": 51473,
+        "2025": 50260,
+        "2026": 50564
+      },
+      "majors": []
+    },
+    {
+      "id": "s127",
+      "name": "贵州师范大学",
+      "province": "贵州",
+      "city": "贵阳",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 49500,
+      "score2026": 524,
+      "ranks": {
+        "2023": 48028,
+        "2024": 50147,
+        "2025": 48965,
+        "2026": 49261
+      },
+      "majors": []
+    },
+    {
+      "id": "s128",
+      "name": "云南师范大学",
+      "province": "云南",
+      "city": "昆明",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 50000,
+      "score2026": 523,
+      "ranks": {
+        "2023": 46722,
+        "2024": 48783,
+        "2025": 47633,
+        "2026": 47921
+      },
+      "majors": []
+    },
+    {
+      "id": "s129",
+      "name": "广西师范大学",
+      "province": "广西",
+      "city": "桂林",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 50500,
+      "score2026": 522,
+      "ranks": {
+        "2023": 50795,
+        "2024": 53036,
+        "2025": 51786,
+        "2026": 52099
+      },
+      "majors": []
+    },
+    {
+      "id": "s130",
+      "name": "西华大学",
+      "province": "四川",
+      "city": "成都",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 51000,
+      "score2026": 521,
+      "ranks": {
+        "2023": 49382,
+        "2024": 51561,
+        "2025": 50346,
+        "2026": 50650
+      },
+      "majors": []
+    },
+    {
+      "id": "s131",
+      "name": "四川轻化工大学",
+      "province": "四川",
+      "city": "自贡",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 51500,
+      "score2026": 520,
+      "ranks": {
+        "2023": 48021,
+        "2024": 50140,
+        "2025": 48958,
+        "2026": 49254
+      },
+      "majors": []
+    },
+    {
+      "id": "s132",
+      "name": "湖南科技大学",
+      "province": "湖南",
+      "city": "湘潭",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 52000,
+      "score2026": 520,
+      "ranks": {
+        "2023": 52201,
+        "2024": 54504,
+        "2025": 53220,
+        "2026": 53541
+      },
+      "majors": []
+    },
+    {
+      "id": "s133",
+      "name": "河南科技大学",
+      "province": "河南",
+      "city": "洛阳",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 52500,
+      "score2026": 519,
+      "ranks": {
+        "2023": 50822,
+        "2024": 53064,
+        "2025": 51813,
+        "2026": 52127
+      },
+      "majors": []
+    },
+    {
+      "id": "s134",
+      "name": "河北科技大学",
+      "province": "河北",
+      "city": "石家庄",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 53000,
+      "score2026": 518,
+      "ranks": {
+        "2023": 49407,
+        "2024": 51586,
+        "2025": 50371,
+        "2026": 50675
+      },
+      "majors": []
+    },
+    {
+      "id": "s135",
+      "name": "沈阳工业大学",
+      "province": "辽宁",
+      "city": "沈阳",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 53500,
+      "score2026": 517,
+      "ranks": {
+        "2023": 53694,
+        "2024": 56062,
+        "2025": 54741,
+        "2026": 55072
+      },
+      "majors": []
+    },
+    {
+      "id": "s136",
+      "name": "长春理工大学",
+      "province": "吉林",
+      "city": "长春",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 54000,
+      "score2026": 516,
+      "ranks": {
+        "2023": 52261,
+        "2024": 54566,
+        "2025": 53280,
+        "2026": 53602
+      },
+      "majors": []
+    },
+    {
+      "id": "s137",
+      "name": "哈尔滨理工大学",
+      "province": "黑龙江",
+      "city": "哈尔滨",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 54500,
+      "score2026": 515,
+      "ranks": {
+        "2023": 50792,
+        "2024": 53032,
+        "2025": 51783,
+        "2026": 52096
+      },
+      "majors": []
+    },
+    {
+      "id": "s138",
+      "name": "江西理工大学",
+      "province": "江西",
+      "city": "赣州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 55000,
+      "score2026": 514,
+      "ranks": {
+        "2023": 55186,
+        "2024": 57620,
+        "2025": 56262,
+        "2026": 56602
+      },
+      "majors": []
+    },
+    {
+      "id": "s139",
+      "name": "云南农业大学",
+      "province": "云南",
+      "city": "昆明",
+      "nature": "公办",
+      "type": "农林",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 55500,
+      "score2026": 514,
+      "ranks": {
+        "2023": 53699,
+        "2024": 56067,
+        "2025": 54746,
+        "2026": 55077
+      },
+      "majors": []
+    },
+    {
+      "id": "s140",
+      "name": "贵州财经大学",
+      "province": "贵州",
+      "city": "贵阳",
+      "nature": "公办",
+      "type": "财经",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 56000,
+      "score2026": 513,
+      "ranks": {
+        "2023": 52079,
+        "2024": 54376,
+        "2025": 53095,
+        "2026": 53416
+      },
+      "majors": []
+    },
+    {
+      "id": "s141",
+      "name": "大理大学",
+      "province": "云南",
+      "city": "大理",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 56500,
+      "score2026": 512,
+      "ranks": {
+        "2023": 56579,
+        "2024": 59075,
+        "2025": 57683,
+        "2026": 58031
+      },
+      "majors": []
+    },
+    {
+      "id": "s142",
+      "name": "攀枝花学院",
+      "province": "四川",
+      "city": "攀枝花",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 57000,
+      "score2026": 511,
+      "ranks": {
+        "2023": 55037,
+        "2024": 57465,
+        "2025": 56111,
+        "2026": 56450
+      },
+      "majors": []
+    },
+    {
+      "id": "s143",
+      "name": "宜宾学院",
+      "province": "四川",
+      "city": "宜宾",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 57500,
+      "score2026": 510,
+      "ranks": {
+        "2023": 53460,
+        "2024": 55818,
+        "2025": 54503,
+        "2026": 54832
+      },
+      "majors": []
+    },
+    {
+      "id": "s144",
+      "name": "乐山师范学院",
+      "province": "四川",
+      "city": "乐山",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 58000,
+      "score2026": 509,
+      "ranks": {
+        "2023": 58067,
+        "2024": 60628,
+        "2025": 59199,
+        "2026": 59557
+      },
+      "majors": []
+    },
+    {
+      "id": "s145",
+      "name": "内江师范学院",
+      "province": "四川",
+      "city": "内江",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 58500,
+      "score2026": 508,
+      "ranks": {
+        "2023": 56471,
+        "2024": 58962,
+        "2025": 57573,
+        "2026": 57921
+      },
+      "majors": []
+    },
+    {
+      "id": "s146",
+      "name": "绵阳师范学院",
+      "province": "四川",
+      "city": "绵阳",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 59000,
+      "score2026": 508,
+      "ranks": {
+        "2023": 54840,
+        "2024": 57259,
+        "2025": 55909,
+        "2026": 56248
+      },
+      "majors": []
+    },
+    {
+      "id": "s147",
+      "name": "西昌学院",
+      "province": "四川",
+      "city": "西昌",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 59500,
+      "score2026": 507,
+      "ranks": {
+        "2023": 59554,
+        "2024": 62181,
+        "2025": 60715,
+        "2026": 61083
+      },
+      "majors": []
+    },
+    {
+      "id": "s148",
+      "name": "遵义师范学院",
+      "province": "贵州",
+      "city": "遵义",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 60000,
+      "score2026": 506,
+      "ranks": {
+        "2023": 57904,
+        "2024": 60459,
+        "2025": 59034,
+        "2026": 59391
+      },
+      "majors": []
+    },
+    {
+      "id": "s149",
+      "name": "铜仁学院",
+      "province": "贵州",
+      "city": "铜仁",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 60500,
+      "score2026": 505,
+      "ranks": {
+        "2023": 56219,
+        "2024": 58699,
+        "2025": 57316,
+        "2026": 57662
+      },
+      "majors": []
+    },
+    {
+      "id": "s150",
+      "name": "凯里学院",
+      "province": "贵州",
+      "city": "凯里",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 61000,
+      "score2026": 504,
+      "ranks": {
+        "2023": 60934,
+        "2024": 63622,
+        "2025": 62123,
+        "2026": 62499
+      },
+      "majors": []
+    },
+    {
+      "id": "s151",
+      "name": "广西科技大学",
+      "province": "广西",
+      "city": "柳州",
+      "nature": "公办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 61500,
+      "score2026": 503,
+      "ranks": {
+        "2023": 59230,
+        "2024": 61843,
+        "2025": 60386,
+        "2026": 60751
+      },
+      "majors": []
+    },
+    {
+      "id": "s152",
+      "name": "百色学院",
+      "province": "广西",
+      "city": "百色",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 62000,
+      "score2026": 502,
+      "ranks": {
+        "2023": 57490,
+        "2024": 60026,
+        "2025": 58612,
+        "2026": 58966
+      },
+      "majors": []
+    },
+    {
+      "id": "s153",
+      "name": "贺州学院",
+      "province": "广西",
+      "city": "贺州",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 62500,
+      "score2026": 501,
+      "ranks": {
+        "2023": 62417,
+        "2024": 65171,
+        "2025": 63635,
+        "2026": 64020
+      },
+      "majors": []
+    },
+    {
+      "id": "s154",
+      "name": "湖南人文科技学院",
+      "province": "湖南",
+      "city": "娄底",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 63000,
+      "score2026": 500,
+      "ranks": {
+        "2023": 60659,
+        "2024": 63335,
+        "2025": 61843,
+        "2026": 62217
+      },
+      "majors": []
+    },
+    {
+      "id": "s155",
+      "name": "邵阳学院",
+      "province": "湖南",
+      "city": "邵阳",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 63500,
+      "score2026": 500,
+      "ranks": {
+        "2023": 58865,
+        "2024": 61462,
+        "2025": 60014,
+        "2026": 60377
+      },
+      "majors": []
+    },
+    {
+      "id": "s156",
+      "name": "怀化学院",
+      "province": "湖南",
+      "city": "怀化",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 64000,
+      "score2026": 499,
+      "ranks": {
+        "2023": 63899,
+        "2024": 66718,
+        "2025": 65146,
+        "2026": 65540
+      },
+      "majors": []
+    },
+    {
+      "id": "s157",
+      "name": "湖北工程学院",
+      "province": "湖北",
+      "city": "孝感",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 64500,
+      "score2026": 498,
+      "ranks": {
+        "2023": 62087,
+        "2024": 64826,
+        "2025": 63299,
+        "2026": 63682
+      },
+      "majors": []
+    },
+    {
+      "id": "s158",
+      "name": "湖北科技学院",
+      "province": "湖北",
+      "city": "咸宁",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 65000,
+      "score2026": 497,
+      "ranks": {
+        "2023": 60240,
+        "2024": 62897,
+        "2025": 61415,
+        "2026": 61786
+      },
+      "majors": []
+    },
+    {
+      "id": "s159",
+      "name": "平顶山学院",
+      "province": "河南",
+      "city": "平顶山",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 65500,
+      "score2026": 496,
+      "ranks": {
+        "2023": 65381,
+        "2024": 68265,
+        "2025": 66656,
+        "2026": 67059
+      },
+      "majors": []
+    },
+    {
+      "id": "s160",
+      "name": "保定学院",
+      "province": "河北",
+      "city": "保定",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 66000,
+      "score2026": 495,
+      "ranks": {
+        "2023": 63401,
+        "2024": 66198,
+        "2025": 64638,
+        "2026": 65029
+      },
+      "majors": []
+    },
+    {
+      "id": "s161",
+      "name": "唐山学院",
+      "province": "河北",
+      "city": "唐山",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 66500,
+      "score2026": 494,
+      "ranks": {
+        "2023": 61498,
+        "2024": 64211,
+        "2025": 62698,
+        "2026": 63077
+      },
+      "majors": []
+    },
+    {
+      "id": "s162",
+      "name": "长治学院",
+      "province": "山西",
+      "city": "长治",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 67000,
+      "score2026": 493,
+      "ranks": {
+        "2023": 66746,
+        "2024": 69690,
+        "2025": 68048,
+        "2026": 68459
+      },
+      "majors": []
+    },
+    {
+      "id": "s163",
+      "name": "忻州师范学院",
+      "province": "山西",
+      "city": "忻州",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 67500,
+      "score2026": 492,
+      "ranks": {
+        "2023": 64825,
+        "2024": 67685,
+        "2025": 66090,
+        "2026": 66489
+      },
+      "majors": []
+    },
+    {
+      "id": "s164",
+      "name": "榆林学院",
+      "province": "陕西",
+      "city": "榆林",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 68000,
+      "score2026": 492,
+      "ranks": {
+        "2023": 62868,
+        "2024": 65642,
+        "2025": 64095,
+        "2026": 64483
+      },
+      "majors": []
+    },
+    {
+      "id": "s165",
+      "name": "安康学院",
+      "province": "陕西",
+      "city": "安康",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 68500,
+      "score2026": 491,
+      "ranks": {
+        "2023": 68223,
+        "2024": 71232,
+        "2025": 69554,
+        "2026": 69974
+      },
+      "majors": []
+    },
+    {
+      "id": "s166",
+      "name": "天水师范学院",
+      "province": "甘肃",
+      "city": "天水",
+      "nature": "公办",
+      "type": "师范",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 69000,
+      "score2026": 490,
+      "ranks": {
+        "2023": 66248,
+        "2024": 69171,
+        "2025": 67541,
+        "2026": 67949
+      },
+      "majors": []
+    },
+    {
+      "id": "s167",
+      "name": "河西学院",
+      "province": "甘肃",
+      "city": "张掖",
+      "nature": "公办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 69500,
+      "score2026": 489,
+      "ranks": {
+        "2023": 64238,
+        "2024": 67072,
+        "2025": 65491,
+        "2026": 65888
+      },
+      "majors": []
+    },
+    {
+      "id": "s168",
+      "name": "重庆工程学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 86000,
+      "score2026": 456,
+      "ranks": {
+        "2023": 85631,
+        "2024": 89408,
+        "2025": 87301,
+        "2026": 87829
+      },
+      "majors": []
+    },
+    {
+      "id": "s169",
+      "name": "重庆人文科技学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 87500,
+      "score2026": 453,
+      "ranks": {
+        "2023": 83989,
+        "2024": 87694,
+        "2025": 85628,
+        "2026": 86145
+      },
+      "majors": []
+    },
+    {
+      "id": "s170",
+      "name": "重庆城市科技学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 90000,
+      "score2026": 448,
+      "ranks": {
+        "2023": 83008,
+        "2024": 86670,
+        "2025": 84628,
+        "2026": 85139
+      },
+      "majors": []
+    },
+    {
+      "id": "s171",
+      "name": "重庆财经学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "财经",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 92000,
+      "score2026": 443,
+      "ranks": {
+        "2023": 91423,
+        "2024": 95456,
+        "2025": 93207,
+        "2026": 93770
+      },
+      "majors": []
+    },
+    {
+      "id": "s172",
+      "name": "重庆移通学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 94500,
+      "score2026": 438,
+      "ranks": {
+        "2023": 90521,
+        "2024": 94514,
+        "2025": 92287,
+        "2026": 92845
+      },
+      "majors": []
+    },
+    {
+      "id": "s173",
+      "name": "重庆对外经贸学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "财经",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 96500,
+      "score2026": 433,
+      "ranks": {
+        "2023": 88979,
+        "2024": 92904,
+        "2025": 90715,
+        "2026": 91264
+      },
+      "majors": []
+    },
+    {
+      "id": "s174",
+      "name": "成都东软学院",
+      "province": "四川",
+      "city": "成都",
+      "nature": "民办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 98000,
+      "score2026": 430,
+      "ranks": {
+        "2023": 97361,
+        "2024": 101656,
+        "2025": 99261,
+        "2026": 99861
+      },
+      "majors": []
+    },
+    {
+      "id": "s175",
+      "name": "重庆机电职业技术大学",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "理工",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 100000,
+      "score2026": 425,
+      "ranks": {
+        "2023": 95765,
+        "2024": 99989,
+        "2025": 97633,
+        "2026": 98224
+      },
+      "majors": []
+    },
+    {
+      "id": "s176",
+      "name": "重庆外语外事学院",
+      "province": "重庆",
+      "city": "重庆",
+      "nature": "民办",
+      "type": "语言",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 102000,
+      "score2026": 420,
+      "ranks": {
+        "2023": 94025,
+        "2024": 98173,
+        "2025": 95860,
+        "2026": 96440
+      },
+      "majors": []
+    },
+    {
+      "id": "s177",
+      "name": "云南工商学院",
+      "province": "云南",
+      "city": "昆明",
+      "nature": "民办",
+      "type": "综合",
+      "level": [],
+      "is985": false,
+      "is211": false,
+      "isDoubleFirst": false,
+      "rank2026": 104500,
+      "score2026": 413,
+      "ranks": {
+        "2023": 103793,
+        "2024": 108372,
+        "2025": 105818,
+        "2026": 106458
+      },
+      "majors": []
+    }
+  ]
+};
+
+</script>
+<script>
+/* 志愿推荐引擎：位次法 + 趋势外推 + 概率模型 */
+(function (global) {
+  const D = global.GK_DATA;
+
+  /* ---------- 分数 ↔ 位次 换算 ---------- */
+  function scoreFromRank(rank) {
+    const b = D.bands;
+    if (rank <= b[0][1]) {
+      const over = (b[0][1] - rank) / b[0][1];
+      return Math.round(b[0][0] + over * 9);
+    }
+    for (let i = 0; i < b.length - 1; i++) {
+      const [sHi, rHi] = b[i], [sLo, rLo] = b[i + 1];
+      if (rank <= rLo) {
+        const t = (rank - rHi) / (rLo - rHi);
+        return Math.round(sHi - t * (sHi - sLo));
+      }
+    }
+    const last = b[b.length - 1];
+    return Math.max(180, Math.round(last[0] - (rank - last[1]) / 900));
+  }
+
+  function rankFromScore(score) {
+    const b = D.bands;
+    if (score >= 684) return Math.max(1, Math.round(157 - ((score - 684) / 9) * 157));
+    for (let i = 0; i < b.length - 1; i++) {
+      const [sHi, rHi] = b[i], [sLo, rLo] = b[i + 1];
+      if (score <= sHi && score > sLo) {
+        const t = (sHi - score) / (sHi - sLo);
+        return Math.round(rHi + t * (rLo - rHi));
+      }
+    }
+    return 140000;
+  }
+
+  /* ---------- 线性回归：位次随年份的变化斜率 ---------- */
+  function trendOf(ranks) {
+    const years = D.meta.years;
+    const xs = years.map((y, i) => i);
+    const ys = years.map(y => ranks[y]);
+    const n = xs.length;
+    const mx = xs.reduce((a, b) => a + b, 0) / n;
+    const my = ys.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) {
+      num += (xs[i] - mx) * (ys[i] - my);
+      den += (xs[i] - mx) ** 2;
+    }
+    const slope = den ? num / den : 0; // 每年位次变化量（负=越来越难考）
+    return {
+      slope,
+      // 相对变化率：每年位次变动占均值的百分比
+      rate: my ? slope / my : 0,
+      direction: slope < -my * 0.02 ? 'up' : slope > my * 0.02 ? 'down' : 'flat'
+    };
+  }
+
+  /* ---------- 核心：单校录取概率预测 ---------- */
+  const W = { 2026: 0.45, 2025: 0.28, 2024: 0.17, 2023: 0.10 };
+
+  function predict(school, myRank) {
+    const ranks = school.ranks;
+    const years = D.meta.years;
+
+    // 1) 加权等效位次
+    let wSum = 0, rSum = 0;
+    years.forEach(y => {
+      const w = W[y] || 0.1;
+      wSum += w;
+      rSum += ranks[y] * w;
+    });
+    const weighted = rSum / wSum;
+
+    // 2) 趋势外推：把趋势延续到下一届
+    const t = trendOf(ranks);
+    const projected = weighted + t.slope * 0.6;
+
+    // 3) 波动率（标准差）作为不确定性：历史波动 + 位次规模的经验波动
+    const mean = years.reduce((a, y) => a + ranks[y], 0) / years.length;
+    const variance = years.reduce((a, y) => a + (ranks[y] - mean) ** 2, 0) / years.length;
+    const sd = Math.sqrt(variance);
+    const sigma = Math.max(sd, projected * 0.07, 100);
+
+    // 4) Logistic 概率：以「位次差 / 波动」为标准分
+    //    差距 = 1σ 时约 82%，1.5σ 约 90%，-1σ 约 18%，贴近平行志愿命中经验
+    //    再线性压缩到 [0.02, 0.97]，留出"永远有意外"的余量，同时让高分段的概率仍有区分度
+    const z = (projected - myRank) / sigma;
+    const s = 1 / (1 + Math.exp(-1.5 * z));
+    const p = 0.02 + 0.95 * s;
+
+    // 5) 分档：以「预测线与你的位次的相对差」为主口径，比绝对概率更稳定
+    //    g > 0 表示该校预测线比你的位次更宽松（更好考）
+    const g = (projected - myRank) / myRank;
+    let tier, tierLabel;
+    if (g >= 0.15) { tier = 'bao'; tierLabel = '保'; }
+    else if (g >= 0.03) { tier = 'wen'; tierLabel = '稳'; }
+    else if (g >= -0.10) { tier = 'chong'; tierLabel = '冲'; }
+    else { tier = 'risk'; tierLabel = '搏'; }
+
+    const gap = myRank - projected; // <0 表示你位次优于该校预测线
+    return {
+      school, p, tier, tierLabel,
+      rel: g,
+      weighted: Math.round(weighted),
+      projected: Math.round(projected),
+      sigma: Math.round(sigma),
+      gap: Math.round(gap),
+      ahead: Math.round(projected - myRank), // >0 表示你领先该校预测线
+      trend: t,
+      years
+    };
+  }
+
+  // 展示顺序：冲 → 稳 → 保 → 搏
+  const TIER_ORDER = { chong: 0, wen: 1, bao: 2, risk: 3 };
+
+  /* ---------- 批量评估 ---------- */
+  function evaluateAll(myRank, filters = {}) {
+    return D.schools
+      .filter(s => {
+        if (filters.provinces && filters.provinces.length && !filters.provinces.includes(s.province)) return false;
+        if (filters.natures && filters.natures.length && !filters.natures.includes(s.nature)) return false;
+        if (filters.levels && filters.levels.length) {
+          const ok = filters.levels.every(l => s.level.includes(l));
+          if (!ok) return false;
+        }
+        if (filters.keyword) {
+          const kw = filters.keyword.trim();
+          if (!kw) return;
+          const hit =
+            s.name.includes(kw) ||
+            s.type.includes(kw) ||
+            s.city.includes(kw) ||
+            s.province.includes(kw) ||
+            (s.majors || []).some(m => m.name.includes(kw));
+          if (!hit) return false;
+        }
+        return true;
+      })
+      .map(s => predict(s, myRank))
+      // 先按档位（冲→稳→保→搏），同档内按与自位次的接近程度：越接近越靠前
+      .sort((a, b) => (TIER_ORDER[a.tier] - TIER_ORDER[b.tier]) || (a.rel - b.rel));
+  }
+
+  /* ---------- 生成梯度志愿表（重庆本科批 96 个专业志愿） ---------- */
+  function buildPlan(list, opts = {}) {
+    const total = opts.total || 96;
+    const ratio = opts.ratio || { chong: 0.30, wen: 0.40, bao: 0.30 };
+    const quota = {
+      chong: Math.round(total * ratio.chong),
+      wen: Math.round(total * ratio.wen),
+      bao: 0
+    };
+    quota.bao = total - quota.chong - quota.wen;
+
+    const byRel = (a, b) => a.rel - b.rel; // 越接近自己位次的越靠前
+    const risk = list
+      .filter(x => x.tier === 'risk' && x.rel >= -0.35) // 只保留"差一点点"的搏档
+      .sort((a, b) => b.rel - a.rel);                   // 越接近自己的位次越靠前
+    const chong = list.filter(x => x.tier === 'chong').sort(byRel);
+    const wen = list.filter(x => x.tier === 'wen').sort(byRel);
+    const bao = list.filter(x => x.tier === 'bao').sort(byRel);
+
+    // 冲刺段：先用最接近的 2–4 所「搏」做极限尝试，再用「冲」补足
+    const burst = Math.min(risk.length, 3);
+    const chongPool = [...risk.slice(0, burst), ...chong];
+
+    const used = new Set();
+    const take = (pool, n) => {
+      const out = [];
+      for (const x of pool) {
+        if (out.length >= n) break;
+        if (used.has(x.school.id)) continue;
+        used.add(x.school.id);
+        out.push(x);
+      }
+      return out;
+    };
+
+    const picked = [
+      ...take(chongPool, quota.chong),
+      ...take(wen, quota.wen),
+      ...take(bao, quota.bao)
+    ];
+
+    // 名额不足时，用剩余院校按概率递补（不含「搏」档，避免把极难校堆进方案）
+    if (picked.length < Math.min(total, list.length)) {
+      const rest = list.filter(x => x.tier !== 'risk' && !used.has(x.school.id)).sort(byRel);
+      for (const x of rest) {
+        if (picked.length >= Math.min(total, list.length)) break;
+        used.add(x.school.id);
+        picked.push(x);
+      }
+    }
+
+    // 顺序：搏（极限尝试）→ 冲 → 稳 → 保，同档内越接近自己位次的越靠前
+    const ORDER = { risk: 0, chong: 1, wen: 2, bao: 3 };
+    picked.sort((a, b) => (ORDER[a.tier] - ORDER[b.tier]) || (a.rel - b.rel));
+    return picked.map((x, i) => ({ order: i + 1, ...x }));
+  }
+
+  /* ---------- 统计汇总 ---------- */
+  function summarize(list) {
+    const c = { chong: 0, wen: 0, bao: 0, risk: 0 };
+    list.forEach(x => c[x.tier]++);
+    return c;
+  }
+
+  global.Engine = {
+    scoreFromRank, rankFromScore, predict, evaluateAll, buildPlan, summarize, trendOf
+  };
+})(window);
+</script>
+<script>
+/* AI 分析层：① 内置规则引擎（离线可用） ② 可选大模型（OpenAI 兼容接口） */
+(function (global) {
+  const D = global.GK_DATA;
+
+  const fmt = n => n.toLocaleString('zh-CN');
+  const pct = p => (p * 100).toFixed(1) + '%';
+
+  /* ============ ① 内置分析引擎 ============ */
+  function analyzeSchool(pred, student) {
+    const s = pred.school;
+    const r = s.ranks;
+    const y = D.meta.years;
+    const trendText = {
+      up: '近四年录取位次持续走高（越来越难考），说明该校在渝热度上升',
+      down: '近四年录取位次逐步放宽，热度相对回落，性价比在提升',
+      flat: '近四年录取位次比较稳定，可预测性高'
+    }[pred.trend.direction];
+
+    const shift = r[y[0]] - r[y[3]];
+    const shiftRate = (shift / r[y[0]]) * 100;
+
+    /* --- 定位判断（ahead > 0 表示你的位次优于该校预测线） --- */
+    let position;
+    if (pred.ahead > pred.sigma * 1.5) {
+      position = `你的位次比该校预测投档线靠前约 ${fmt(pred.ahead)} 名，安全垫厚度超过 1.5 倍历史波动，属于本科批里的稳妥选择。`;
+    } else if (pred.ahead > 0) {
+      position = `你的位次比预测线靠前约 ${fmt(pred.ahead)} 名，但小于历史波动幅度（±${fmt(pred.sigma)} 名），存在被"大小年"挤掉的可能。`;
+    } else {
+      position = `你的位次比预测线落后约 ${fmt(-pred.ahead)} 名，按往年数据看需要一定运气，建议只放在冲刺段前部，且不占用保底名额。`;
+    }
+
+    /* --- 风险点 --- */
+    const risks = [];
+    const sdRate = pred.sigma / pred.weighted;
+    if (sdRate > 0.09) risks.push(`历史位次波动达 ±${(sdRate * 100).toFixed(0)}%，属于"大小年"明显的院校，单年数据不可过分依赖。`);
+    if (pred.trend.direction === 'up' && shiftRate > 6) risks.push(`四年位次累计上移 ${shiftRate.toFixed(0)}%，按趋势外推明年可能继续抬升，需按更严的口径估算。`);
+    if (s.majors && s.majors.length && s.majors[0].rank2026 < s.rank2026 * 0.75) {
+      risks.push(`校内热门专业（如${s.majors[0].name}）位次比校线高出一大截，服从调剂才比较稳。`);
+    }
+    if (s.nature === '民办') risks.push('民办院校学费普遍 1.5–3 万/年，报考前确认家庭预算与奖助政策。');
+    risks.push('招生计划数每年可能调整，计划缩减会直接抬高投档线');
+
+    /* --- 专业建议 --- */
+    let majorText = '';
+    if (s.majors && s.majors.length) {
+      const ok = s.majors.filter(m => m.rank2026 >= student.rank);
+      const no = s.majors.filter(m => m.rank2026 < student.rank);
+      if (ok.length) {
+        majorText = `以你的位次，该校可争取的专业有：${ok.map(m => `${m.name}（参考位次 ${fmt(m.rank2026)}）`).join('、')}。`;
+        if (no.length) majorText += ` 门槛较高的 ${no.map(m => m.name).join('、')} 建议放在靠前志愿并勾选服从调剂。`;
+      } else {
+        majorText = `该校已公布专业组位次均高于你的位次，进档后大概率被调剂，填报前务必看清专业组内的冷门专业是否可接受。`;
+      }
+    } else {
+      majorText = `该校暂未收录专业组明细，建议到院校招生网核对在渝招生的具体专业与选科要求（物理+化学的专业占比很高）。`;
+    }
+
+    /* --- 策略建议 --- */
+    let strategy;
+    if (pred.tier === 'bao') strategy = '定位为保底：放在志愿表后 1/3，确保有学可上，不必占用冲刺名额。';
+    else if (pred.tier === 'wen') strategy = '定位为稳妥：放在志愿表中段，注意把同层次院校按"想去程度"排序，而非按分数排序。';
+    else if (pred.tier === 'chong') strategy = '定位为冲刺：放在志愿表前 1/3，前面留给更想去的院校，后面必须有稳妥校承接。';
+    else strategy = '属于高难度冲刺，录取概率偏低。若非常想去，可放 1–2 个志愿位试探，切勿连续堆叠同类院校。';
+
+    return {
+      headline: `${s.name} · 录取概率 ${pct(pred.p)}（${pred.tierLabel}）`,
+      sections: [
+        { title: '位次定位', body: position },
+        {
+          title: '四年趋势',
+          body: `${y.map(v => `${v} 年 ${fmt(r[v])} 位`).join(' → ')}。${trendText}。加权等效位次 ${fmt(pred.weighted)}，趋势外推后预测线 ${fmt(pred.projected)}。`
+        },
+        { title: '专业匹配', body: majorText },
+        { title: '风险提示', body: risks.map(t => '· ' + t).join('\n') },
+        { title: '填报策略', body: strategy }
+      ],
+      tags: [
+        pred.tierLabel + '档',
+        pred.trend.direction === 'up' ? '热度上升' : pred.trend.direction === 'down' ? '热度回落' : '走势平稳',
+        s.nature,
+        s.level.slice(0, 2).join('·') || s.type
+      ]
+    };
+  }
+
+  function analyzePlan(plan, student) {
+    const c = { chong: 0, wen: 0, bao: 0, risk: 0 };
+    plan.forEach(x => c[x.tier]++);
+    const total = plan.length || 1;
+    const first = plan[0], last = plan[plan.length - 1];
+    const avgP = plan.reduce((a, x) => a + x.p, 0) / total;
+
+    const lines = [];
+    lines.push(`整套方案共 ${plan.length} 个志愿，其中冲刺 ${c.chong + c.risk} 个、稳妥 ${c.wen} 个、保底 ${c.bao} 个，期望命中概率约 ${pct(avgP)}。`);
+    if (c.bao / total < 0.2) lines.push('⚠️ 保底志愿偏少，重庆本科批 96 个志愿建议至少留 25–30 个真正的保底位，避免滑档。');
+    if (c.chong / total > 0.45) lines.push('⚠️ 冲刺段占比过高，一旦"大小年"整体抬线，中段会缺乏承接。');
+    if (c.bao / total >= 0.25 && c.chong / total <= 0.4) lines.push('✅ 冲稳保比例健康，梯度衔接合理。');
+    if (first) lines.push(`首位志愿为 ${first.school.name}（概率 ${pct(first.p)}），属于方案里"够得着的最好选择"，若更想去某校可手动上移。`);
+    if (last) lines.push(`末位志愿为 ${last.school.name}（概率 ${pct(last.p)}），是最后的兜底，建议再确认其近三年从未断档。`);
+
+    const provinces = {};
+    plan.forEach(x => provinces[x.school.province] = (provinces[x.school.province] || 0) + 1);
+    const topProv = Object.entries(provinces).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    lines.push(`地域分布：${topProv.map(([k, v]) => `${k} ${v} 个`).join('、')}。若对城市有强偏好，可把同层次院校按城市重排。`);
+
+    return { summary: lines.join('\n') };
+  }
+
+  /* ============ ② 大模型（OpenAI 兼容） ============ */
+  function getSettings() {
+    try {
+      return JSON.parse(localStorage.getItem('gk_llm') || '{}');
+    } catch (e) { return {}; }
+  }
+  function saveSettings(s) {
+    localStorage.setItem('gk_llm', JSON.stringify(s));
+  }
+  function hasLLM() {
+    const s = getSettings();
+    return !!(s.apiKey && s.baseUrl && s.model);
+  }
+
+  function buildPrompt(kind, payload) {
+    const meta = D.meta;
+    const sys = `你是一名资深高考志愿填报规划师，熟悉重庆新高考（3+1+2）物理类平行志愿规则。请用中文、条理清晰、口语化但不啰嗦地给出建议，不要使用 Markdown 标题符号，用短段落和短句。数据口径为位次法。`;
+    let user = '';
+    if (kind === 'school') {
+      const { pred, student } = payload;
+      const s = pred.school;
+      user = `考生情况：重庆物理类，位次 ${fmt(student.rank)}，分数约 ${student.score} 分，选科 物理+化学+生物。
+目标院校：${s.name}（${s.province}${s.city}，${s.nature}，${s.level.join('/') || s.type}）。
+近四年该校在渝物理类投档位次：${D.meta.years.map(y => y + '年 ' + fmt(s.ranks[y])).join('，')}。
+系统模型：加权位次 ${fmt(pred.weighted)}，预测线 ${fmt(pred.projected)}，历史波动 ±${fmt(pred.sigma)}，录取概率 ${pct(pred.p)}。
+请给出：1) 这所学校对你来说是什么定位；2) 趋势与风险；3) 专业选择建议；4) 一句话结论（建议报/谨慎/放弃）。控制在 400 字内。`;
+    } else {
+      const { plan, student } = payload;
+      user = `考生：重庆物理类，位次 ${fmt(student.rank)}。
+已生成 ${plan.length} 个志愿的梯度方案，前 15 个为：${plan.slice(0, 15).map(x => `${x.order}.${x.school.name}(${pct(x.p)})`).join('、')}。
+请评估这套方案的梯度合理性、滑档风险，并给出 3 条具体修改建议。控制在 350 字内。`;
+    }
+    return { sys, user };
+  }
+
+  async function callLLM(kind, payload) {
+    const s = getSettings();
+    if (!hasLLM()) throw new Error('尚未配置大模型接口');
+    const { sys, user } = buildPrompt(kind, payload);
+    const base = s.baseUrl.replace(/\/+$/, '');
+    const url = /\/chat\/completions$/.test(base) ? base : base + '/chat/completions';
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + s.apiKey
+      },
+      body: JSON.stringify({
+        model: s.model,
+        messages: [
+          { role: 'system', content: sys },
+          { role: 'user', content: user }
+        ],
+        temperature: 0.6,
+        max_tokens: 900
+      })
+    });
+    if (!res.ok) {
+      const t = await res.text().catch(() => '');
+      throw new Error(`接口返回 ${res.status}：${t.slice(0, 160)}`);
+    }
+    const data = await res.json();
+    const text = data?.choices?.[0]?.message?.content;
+    if (!text) throw new Error('接口未返回有效内容');
+    return text.trim();
+  }
+
+  global.AI = { analyzeSchool, analyzePlan, callLLM, getSettings, saveSettings, hasLLM };
+})(window);
+</script>
+<script>
+/* 主应用逻辑 */
+(function () {
+  const D = window.GK_DATA;
+  const E = window.Engine;
+  const AI = window.AI;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const fmt = n => Number(n).toLocaleString('zh-CN');
+  const pct = p => (p * 100).toFixed(1) + '%';
+
+  const state = {
+    rank: null,
+    score: null,
+    results: [],
+    tier: 'all',
+    plan: [],
+    filters: {}
+  };
+
+  /* ================= 数据加载（支持本地导入覆盖） ================= */
+  function loadCustom() {
+    try {
+      const raw = localStorage.getItem('gk_custom_data');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (Array.isArray(data) && data.length) {
+        D.schools = data;
+        $('#stCover').innerHTML = data.length + '<small>所</small>';
+      }
+    } catch (e) { console.warn('自定义数据解析失败', e); }
+  }
+
+  /* ================= 迷你折线图 ================= */
+  function sparkline(school, w = 300, h = 54) {
+    const years = D.meta.years;
+    const vals = years.map(y => school.ranks[y]);
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const span = max - min || 1;
+    const padY = 10;
+    const stepX = (w - 16) / (years.length - 1);
+    const pts = vals.map((v, i) => {
+      const x = 8 + i * stepX;
+      // 位次越小越好 -> 越高
+      const y = padY + ((v - min) / span) * (h - padY * 2);
+      return [x, y];
+    });
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = line + ` L ${pts[pts.length - 1][0]} ${h} L ${pts[0][0]} ${h} Z`;
+    const rising = vals[vals.length - 1] < vals[0]; // 位次变小=变难
+    const color = rising ? '#d97706' : '#0e9f8e';
+    const gid = 'g' + school.id;
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity=".22"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="${area}" fill="url(#${gid})"/>
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#fff" stroke="${color}" stroke-width="1.8"/>`).join('')}
+    </svg>`;
+  }
+
+  function chartLarge(school, w = 460, h = 180) {
+    const years = D.meta.years;
+    const vals = years.map(y => school.ranks[y]);
+    const max = Math.max(...vals) * 1.12;
+    const min = Math.min(...vals) * 0.88;
+    const span = max - min || 1;
+    const padL = 46, padR = 16, padT = 18, padB = 26;
+    const iw = w - padL - padR, ih = h - padT - padB;
+    const stepX = iw / (years.length - 1);
+    const pts = vals.map((v, i) => [padL + i * stepX, padT + ((v - min) / span) * ih]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const color = vals[vals.length - 1] < vals[0] ? '#d97706' : '#0e9f8e';
+    let grid = '';
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (ih / 3) * i;
+      const val = Math.round(min + (span / 3) * (3 - i));
+      grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#eef0f6"/>
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8a94a6">${fmt(val)}</text>`;
+    }
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+      ${grid}
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#fff" stroke="${color}" stroke-width="2.4"/>
+        <text x="${p[0].toFixed(1)}" y="${(p[1] - 10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#101828">${fmt(vals[i])}</text>
+        <text x="${p[0].toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="10.5" fill="#8a94a6">${years[i]}</text>`).join('')}
+    </svg>`;
+  }
+
+  /* ================= 卡片渲染 ================= */
+  function cardHTML(r) {
+    const s = r.school;
+    const colorMap = { chong: '#d97706', wen: '#3355ee', bao: '#0e9f8e', risk: '#e0475b' };
+    const c = colorMap[r.tier];
+    const hot = r.trend.direction === 'up';
+    return `<article class="card" data-id="${s.id}">
+      <div class="card-top">
+        <div>
+          <div class="school-name">${s.name}</div>
+          <div class="school-meta">${s.province} · ${s.city} · ${s.nature}${s.type ? ' · ' + s.type : ''}</div>
+        </div>
+        <span class="badge ${r.tier}">${r.tierLabel}</span>
+      </div>
+      <div class="tagline">
+        ${s.level.slice(0, 3).map(l => `<span class="tag">${l}</span>`).join('')}
+        <span class="tag ${hot ? 'hot' : ''}">${hot ? '位次走高' : r.trend.direction === 'down' ? '位次走低' : '走势平稳'}</span>
+      </div>
+      ${sparkline(s)}
+      <div class="prob-wrap">
+        <div class="prob-bar"><div class="prob-fill" style="width:${(r.p * 100).toFixed(1)}%;background:${c}"></div></div>
+        <div class="prob-num" style="color:${c}">${pct(r.p)}</div>
+      </div>
+      <div class="school-meta">预测线 ${fmt(r.projected)} 位 · 你${r.ahead >= 0 ? '领先' : '落后'} ${fmt(Math.abs(r.ahead))} 位</div>
+      <div class="card-foot">
+        <button class="btn btn-sm" data-act="detail">AI 分析</button>
+        <button class="btn btn-sm btn-primary" data-act="add">加入志愿表</button>
+      </div>
+    </article>`;
+  }
+
+  function renderCards() {
+    const list = state.tier === 'all'
+      ? state.results
+      : state.results.filter(r => r.tier === state.tier);
+    const box = $('#cards');
+    if (!state.results.length) {
+      box.innerHTML = `<div class="empty" style="grid-column:1/-1;">还没有结果。在上方输入分数或位次，点击「开始预测」。</div>`;
+      return;
+    }
+    if (!list.length) {
+      box.innerHTML = `<div class="empty" style="grid-column:1/-1;">该分档下暂无匹配院校，换个分档或放宽筛选条件试试。</div>`;
+      return;
+    }
+    box.innerHTML = list.slice(0, 60).map(cardHTML).join('');
+    updateCounts();
+  }
+
+  function updateCounts() {
+    const c = E.summarize(state.results);
+    $('#cAll').textContent = state.results.length;
+    $('#cChong').textContent = c.chong;
+    $('#cWen').textContent = c.wen;
+    $('#cBao').textContent = c.bao;
+    $('#cRisk').textContent = c.risk;
+  }
+
+  /* ================= 筛选 ================= */
+  function filtersFromUI() {
+    const region = $('#inRegion').value;
+    const level = $('#inLevel').value;
+    const f = { provinces: null, levels: [], natures: [] };
+    const map = {
+      '重庆': ['重庆'],
+      '四川': ['重庆', '四川'],
+      'east': ['上海', '江苏', '浙江', '安徽', '福建', '山东'],
+      'north': ['北京', '天津', '河北'],
+      'south': ['广东', '福建', '广西', '海南']
+    };
+    if (map[region]) f.provinces = map[region];
+    if (level === '985') f.levels = ['985'];
+    if (level === '211') f.levels = ['211'];
+    if (level === 'double') f.levels = ['双一流'];
+    if (level === 'public') f.natures = ['公办'];
+    return f;
+  }
+
+  /* ================= 预测 ================= */
+  function predict(silent) {
+    let rank = parseInt($('#inRank').value, 10);
+    const score = parseInt($('#inScore').value, 10);
+    if (!rank && score) rank = E.rankFromScore(score);
+    if (!rank) {
+      alert('请输入高考分数或全市位次');
+      return;
+    }
+    if (rank < 1 || rank > 140000) {
+      alert('位次看起来不太对，请检查（重庆物理类总人数约 13.5 万）');
+      return;
+    }
+    state.rank = rank;
+    state.score = score || E.scoreFromRank(rank);
+    state.filters = filtersFromUI();
+    state.results = E.evaluateAll(rank, state.filters);
+    state.tier = 'all';
+    $$('#tierTabs button').forEach(b => b.classList.toggle('active', b.dataset.tier === 'all'));
+
+    $('#stRank').innerHTML = fmt(rank) + `<small>位</small>`;
+    $('#stCount').textContent = state.results.length;
+    const c = E.summarize(state.results);
+    $('#stMix').innerHTML = `<span style="color:#d97706">${c.chong}</span> / <span style="color:#3355ee">${c.wen}</span> / <span style="color:#0e9f8e">${c.bao}</span>`;
+    renderCards();
+    if (!silent) $('#predict').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ================= 抽屉详情 ================= */
+  let currentPredict = null;
+
+  function openDrawer(r) {
+    currentPredict = r;
+    const s = r.school;
+    $('#drName').textContent = s.name;
+    $('#drMeta').textContent = `${s.province} · ${s.city} · ${s.nature} · ${s.type} · ${s.level.join(' / ') || '普通本科'}`;
+
+    const analysis = AI.analyzeSchool(r, { rank: state.rank, score: state.score });
+    const majorHTML = (s.majors && s.majors.length)
+      ? s.majors.map(m => `<div class="major-item"><span>${m.name}</span><span class="r">${fmt(m.rank2026)} 位 / ${m.score2026} 分</span></div>`).join('')
+      : `<div class="major-item"><span>暂无专业组明细，建议到院校招生网核对</span><span class="r">—</span></div>`;
+
+    $('#drBody').innerHTML = `
+      <div class="ai-headline">${analysis.headline}</div>
+      <div style="margin-bottom:18px;">
+        <div style="font-size:12.5px;color:var(--ink-3);margin-bottom:6px;">近四年在渝物理类投档位次（越靠上越难考）</div>
+        ${chartLarge(s)}
+      </div>
+      <div style="margin-bottom:18px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">专业组参考（2026）</div>
+        ${majorHTML}
+      </div>
+      ${analysis.sections.map(sec => `<div class="ai-block"><h4>${sec.title}</h4><p>${sec.body}</p></div>`).join('')}
+      <div id="llmBox" style="margin-top:16px;">
+        <button class="btn btn-primary" id="btnLLM" style="width:100%;justify-content:center;">
+          ${AI.hasLLM() ? '✦ 调用大模型深度分析' : '✦ 配置大模型后可深度分析'}
+        </button>
+        <div id="llmOut"></div>
+      </div>
+    `;
+
+    $('#drawerMask').classList.add('open');
+    $('#drawer').classList.add('open');
+
+    $('#btnLLM').onclick = async () => {
+      if (!AI.hasLLM()) { openSettings(); return; }
+      const out = $('#llmOut');
+      out.innerHTML = `<div class="ai-block"><p>正在请求模型…</p></div>`;
+      try {
+        const text = await AI.callLLM('school', { pred: r, student: { rank: state.rank, score: state.score } });
+        out.innerHTML = `<div class="ai-block" style="border-color:#d9e2ff;background:#f7f9ff;"><h4>大模型点评</h4><p>${escapeHtml(text)}</p></div>`;
+      } catch (e) {
+        out.innerHTML = `<div class="ai-block" style="border-color:#f6d5da;background:#fff7f8;"><h4>调用失败</h4><p>${escapeHtml(e.message)}</p></div>`;
+      }
+    };
+  }
+
+  function closeDrawer() {
+    $('#drawerMask').classList.remove('open');
+    $('#drawer').classList.remove('open');
+  }
+
+  function escapeHtml(t) {
+    return String(t).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  /* ================= 志愿表 ================= */
+  function renderPlan() {
+    const box = $('#planList');
+    if (!state.plan.length) {
+      box.innerHTML = `<div class="empty">尚未生成方案。先完成预测，再点击「一键生成梯度方案」。</div>`;
+      return;
+    }
+    const colorMap = { chong: '#d97706', wen: '#3355ee', bao: '#0e9f8e', risk: '#e0475b' };
+    box.innerHTML = state.plan.map(row => `
+      <div class="plan-row" data-i="${row.order - 1}">
+        <div class="idx">${String(row.order).padStart(2, '0')}</div>
+        <div>
+          <div class="nm">${row.school.name} <span class="badge ${row.tier}" style="font-size:10.5px;padding:1px 6px;">${row.tierLabel}</span></div>
+          <div class="sub">${row.school.province} · ${row.school.city} · 预测线 ${fmt(row.projected)} 位</div>
+        </div>
+        <div class="p" style="color:${colorMap[row.tier]}">${pct(row.p)}</div>
+        <div class="row-actions">
+          <button class="icon-btn" data-act="up" title="上移">↑</button>
+          <button class="icon-btn" data-act="down" title="下移">↓</button>
+          <button class="icon-btn" data-act="del" title="移除">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function buildPlan() {
+    if (!state.results.length) { alert('请先完成预测'); return; }
+    state.plan = E.buildPlan(state.results, { total: 96 });
+    renderPlan();
+    $('#planAI').innerHTML = '';
+    $('#plan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function addToPlan(r) {
+    if (state.plan.some(x => x.school.id === r.school.id)) {
+      alert('该院校已在志愿表中');
+      return;
+    }
+    state.plan.push({ ...r, order: state.plan.length + 1 });
+    renderPlan();
+    $('#plan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function planMove(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= state.plan.length) return;
+    [state.plan[i], state.plan[j]] = [state.plan[j], state.plan[i]];
+    state.plan.forEach((x, k) => x.order = k + 1);
+    renderPlan();
+  }
+
+  function planRemove(i) {
+    state.plan.splice(i, 1);
+    state.plan.forEach((x, k) => x.order = k + 1);
+    renderPlan();
+  }
+
+  function exportCSV() {
+    if (!state.plan.length) { alert('志愿表还是空的'); return; }
+    const head = ['志愿序号', '院校', '省市', '层次', '预测投档位次', '录取概率', '分档'];
+    const rows = state.plan.map(r => [
+      r.order, r.school.name, r.school.province + r.school.city,
+      r.school.level.join('/'), r.projected, pct(r.p), r.tierLabel
+    ]);
+    const csv = '\uFEFF' + [head, ...rows].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    download(csv, `志愿方案_位次${state.rank}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
+  }
+
+  function download(content, name, type) {
+    const blob = new Blob([content], { type: type + ';charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+
+  async function planAI() {
+    if (!state.plan.length) { alert('请先生成方案'); return; }
+    const box = $('#planAI');
+    const local = AI.analyzePlan(state.plan, { rank: state.rank });
+    box.innerHTML = `<div class="ai-block" style="margin-top:16px;"><h4>方案自检</h4><p>${escapeHtml(local.summary)}</p></div>`;
+    if (!AI.hasLLM()) return;
+    box.innerHTML += `<div class="ai-block" id="llmPlanOut"><p>正在请求大模型评估…</p></div>`;
+    try {
+      const text = await AI.callLLM('plan', { plan: state.plan, student: { rank: state.rank, score: state.score } });
+      $('#llmPlanOut').innerHTML = `<h4>大模型点评</h4><p>${escapeHtml(text)}</p>`;
+    } catch (e) {
+      $('#llmPlanOut').innerHTML = `<h4>调用失败</h4><p>${escapeHtml(e.message)}</p>`;
+    }
+  }
+
+  /* ================= 院校库 ================= */
+  let sortYear = '2026';
+
+  function renderLibrary() {
+    const kw = ($('#libSearch').value || '').trim();
+    const rows = D.schools
+      .filter(s => !kw || s.name.includes(kw) || s.city.includes(kw) || s.province.includes(kw) || s.type.includes(kw) || s.level.some(l => l.includes(kw)))
+      .slice()
+      .sort((a, b) => a.ranks[sortYear] - b.ranks[sortYear]);
+
+    $('#libBody').innerHTML = rows.map(s => {
+      const rel = ((s.ranks['2026'] - s.ranks['2023']) / s.ranks['2023']) * 100;
+      const tTxt = rel < -6 ? '<span style="color:#d97706">收紧 ↑</span>'
+        : rel > 6 ? '<span style="color:#0e9f8e">放宽 ↓</span>'
+        : '<span style="color:#8a94a6">平稳</span>';
+      return `<tr data-id="${s.id}" style="cursor:pointer;">
+        <td><b>${s.name}</b><div class="school-meta" style="font-size:11.5px;">${s.city}</div></td>
+        <td>${s.level.slice(0, 2).join('·') || '—'}</td>
+        <td>${s.nature}</td>
+        <td class="num"><b>${fmt(s.ranks['2026'])}</b></td>
+        <td class="num">${fmt(s.ranks['2025'])}</td>
+        <td class="num">${fmt(s.ranks['2024'])}</td>
+        <td class="num">${fmt(s.ranks['2023'])}</td>
+        <td class="num">${s.score2026}</td>
+        <td>${tTxt}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="9" style="text-align:center;color:#8a94a6;padding:40px;">没有找到匹配院校</td></tr>`;
+  }
+
+  /* ================= 数据导入 ================= */
+  function importFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const text = String(e.target.result);
+        let schools = [];
+        if (file.name.endsWith('.json')) {
+          const d = JSON.parse(text);
+          schools = Array.isArray(d) ? d : d.schools;
+        } else {
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          const head = lines.shift().split(',').map(s => s.trim());
+          // 期望列：院校,2026,2025,2024,2023（或带"位次"字样）
+          const idx = y => head.findIndex(h => h.includes(String(y)));
+          const iName = 0;
+          schools = lines.map((l, i) => {
+            const c = l.split(',').map(x => x.trim().replace(/^"|"$/g, ''));
+            const name = c[iName];
+            if (!name) return null;
+            const ranks = {};
+            [2023, 2024, 2025, 2026].forEach(y => {
+              const j = idx(y);
+              const v = parseInt(String(c[j] || '').replace(/[^\d]/g, ''), 10);
+              ranks[y] = v || null;
+            });
+            if (!ranks['2026']) return null;
+            return {
+              id: 'c' + i, name,
+              province: c[2] || '—', city: c[2] || '—', nature: '公办', type: '',
+              level: [], is985: false, is211: false, isDoubleFirst: false,
+              rank2026: ranks['2026'], score2026: E.scoreFromRank(ranks['2026']),
+              ranks, majors: []
+            };
+          }).filter(Boolean);
+        }
+        if (!schools || !schools.length) throw new Error('未解析到有效数据');
+        // 补全缺省
+        schools.forEach((s, i) => {
+          s.id = s.id || 'u' + i;
+          s.level = s.level || [];
+          s.majors = s.majors || [];
+          s.ranks = s.ranks || {};
+          [2023, 2024, 2025, 2026].forEach(y => {
+            if (!s.ranks[y]) s.ranks[y] = s.rank2026 || s.ranks['2026'];
+          });
+          if (!s.score2026) s.score2026 = E.scoreFromRank(s.ranks['2026']);
+        });
+        D.schools = schools;
+        localStorage.setItem('gk_custom_data', JSON.stringify(schools));
+        $('#stCover').innerHTML = schools.length + '<small>所</small>';
+        renderLibrary();
+        alert(`导入成功，共 ${schools.length} 所院校`);
+      } catch (err) {
+        alert('导入失败：' + err.message + '\n\nCSV 表头请参考：院校,2026位次,2025位次,2024位次,2023位次');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  /* ================= 设置 ================= */
+  function openSettings() {
+    const s = AI.getSettings();
+    $('#llmBase').value = s.baseUrl || '';
+    $('#llmKey').value = s.apiKey || '';
+    $('#llmModel').value = s.model || '';
+    $('#settingsMask').classList.add('open');
+  }
+
+  /* ================= 事件绑定 ================= */
+  function bind() {
+    // 分数 / 位次 互算
+    $('#inScore').addEventListener('input', e => {
+      const v = parseInt(e.target.value, 10);
+      if (v >= 180 && v <= 750) {
+        const r = E.rankFromScore(v);
+        $('#inRank').value = r;
+        $('#scoreHint').textContent = `${v} 分 ≈ 全市第 ${fmt(r)} 名（2026 一分一段）`;
+      }
+    });
+    $('#inRank').addEventListener('input', e => {
+      const r = parseInt(e.target.value, 10);
+      if (r > 0) {
+        $('#inScore').value = E.scoreFromRank(r);
+        $('#scoreHint').textContent = `第 ${fmt(r)} 名 ≈ ${E.scoreFromRank(r)} 分（2026 一分一段）`;
+      }
+    });
+
+    $('#btnPredict').onclick = predict;
+    $('#btnQuick').onclick = () => { document.querySelector('.panel').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#inRank').focus(); };
+
+    $$('#quickRanks .chip').forEach(c => c.onclick = () => {
+      $$('#quickRanks .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      $('#inRank').value = c.dataset.rank;
+      $('#inRank').dispatchEvent(new Event('input'));
+      predict();
+    });
+
+    $('#tierTabs').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.tier = b.dataset.tier;
+      $$('#tierTabs button').forEach(x => x.classList.toggle('active', x === b));
+      renderCards();
+    });
+
+    $('#cards').addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      const r = state.results.find(x => x.school.id === card.dataset.id);
+      if (!r) return;
+      const act = e.target.dataset.act;
+      if (act === 'add') addToPlan(r);
+      else openDrawer(r);
+    });
+
+    $('#drClose').onclick = closeDrawer;
+    $('#drawerMask').onclick = closeDrawer;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); $('#settingsMask').classList.remove('open'); } });
+
+    $('#btnBuild').onclick = buildPlan;
+    $('#btnExport').onclick = exportCSV;
+    $('#btnPrint').onclick = () => window.print();
+    $('#btnPlanAI').onclick = planAI;
+
+    $('#planList').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const row = e.target.closest('.plan-row');
+      const i = parseInt(row.dataset.i, 10);
+      if (btn.dataset.act === 'up') planMove(i, -1);
+      if (btn.dataset.act === 'down') planMove(i, 1);
+      if (btn.dataset.act === 'del') planRemove(i);
+    });
+
+    $('#libSearch').addEventListener('input', renderLibrary);
+    $('#libBody').addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      const s = D.schools.find(x => x.id === tr.dataset.id);
+      if (!s) return;
+      const r = state.rank
+        ? (state.results.find(x => x.school.id === s.id) || E.predict(s, state.rank))
+        : E.predict(s, s.ranks['2026']);
+      if (!state.rank) {
+        alert('先在顶部输入分数或位次，AI 分析会更贴合你的情况。当前以该校 2026 参考位次作为示例演示。');
+        state.rank = s.ranks['2026'];
+        state.score = E.scoreFromRank(state.rank);
+      }
+      openDrawer(r);
+    });
+    $$('th[data-sort]').forEach(th => th.onclick = () => {
+      sortYear = th.dataset.sort;
+      $$('th[data-sort]').forEach(x => x.style.color = '');
+      th.style.color = 'var(--brand)';
+      renderLibrary();
+    });
+
+    $('#btnImport').onclick = () => $('#fileInput').click();
+    $('#fileInput').onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ''; };
+    $('#btnReset').onclick = () => {
+      localStorage.removeItem('gk_custom_data');
+      location.reload();
+    };
+
+    $('#btnSettings').onclick = openSettings;
+    $('#llmCancel').onclick = () => $('#settingsMask').classList.remove('open');
+    $('#settingsMask').addEventListener('click', e => { if (e.target.id === 'settingsMask') $('#settingsMask').classList.remove('open'); });
+    $('#llmSave').onclick = () => {
+      AI.saveSettings({
+        baseUrl: $('#llmBase').value.trim(),
+        apiKey: $('#llmKey').value.trim(),
+        model: $('#llmModel').value.trim()
+      });
+      $('#settingsMask').classList.remove('open');
+      alert('已保存。现在可以在院校详情里调用大模型分析。');
+    };
+
+    // 导航高亮
+    const secs = ['predict', 'plan', 'library', 'about'];
+    window.addEventListener('scroll', () => {
+      let cur = secs[0];
+      secs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < 160) cur = id;
+      });
+      $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }, { passive: true });
+  }
+
+  /* ================= 启动 ================= */
+  loadCustom();
+  bind();
+  renderLibrary();
+  $('#stCover').innerHTML = D.schools.length + '<small>所</small>';
+
+  // 深链：#school=s051 直接打开某校详情，便于分享
+  function openByHash() {
+    const m = /^#school=(.+)$/.exec(location.hash);
+    if (!m) return;
+    const s = D.schools.find(x => x.id === m[1] || x.name === decodeURIComponent(m[1]));
+    if (!s) return;
+    const rank = state.rank || s.ranks['2026'];
+    if (!state.rank) { state.rank = rank; state.score = E.scoreFromRank(rank); }
+    openDrawer(E.predict(s, rank));
+  }
+
+  // 预置示例：默认填 12000 位并直接出结果，方便打开就能看到效果
+  setTimeout(() => {
+    if (!$('#inRank').value) {
+      $('#inRank').value = 12000;
+      $('#inRank').dispatchEvent(new Event('input'));
+      predict(true);
+    }
+    openByHash();
+  }, 80);
+})();
+</script>
+</body>
+</html>
